@@ -35,6 +35,9 @@ FONTES DOS DADOS / INFORMAÇÕES
 - Trade oficial do Path of Exile 2 (pathofexile.com/trade2): anúncios.
 - Tabela de bases de armadura: Exiled Exchange 2 (fork do Awakened PoE
   Trade, MIT, Copyright (c) 2020 Alexander Drozdov) — ver LICENCA-MIT-EE2.txt.
+- Mapa código interno → nome de base (base-codes.json, gerado por
+  scripts/gen-base-codes.mjs): extraído do bundle instalado do Exiled
+  Exchange 2 (MIT, acima).
 - Ícones do YouTube, Twitch e xícara: Font Awesome Free 6.7.2 by
   @fontawesome — https://fontawesome.com/license/free (CC BY 4.0),
   Copyright 2024 Fonticons, Inc.
