@@ -1,6 +1,6 @@
 {
   "name": "refugio-do-exilado",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "scripts": {
     "ng": "ng",
     "content": "node dataParser/build-content.mjs",
@@ -62,7 +62,8 @@
     "dist:teste": "npm run build && electron-builder --win portable --config.directories.output=release-teste",
     "icon": "electron scripts/make-icon.cjs",
     "test:fresh-start": "node --no-warnings scripts/test-fresh-start.mjs",
-    "test:item-diff": "node --no-warnings scripts/test-item-diff.mjs"
+    "test:item-diff": "node --no-warnings scripts/test-item-diff.mjs",
+    "test:buildfilter": "node --no-warnings scripts/test-buildfilter.mjs"
   },
   "private": true,
   "packageManager": "npm@11.20.0",

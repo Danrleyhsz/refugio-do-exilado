@@ -107,12 +107,20 @@ export class SettingsPriceComponent {
 
   // Registered equipped references (baseline hotkey), one per item class.
   protected readonly baselines = computed(() =>
-    Object.entries(this.state.c().baseline?.items ?? {}).map(([cls, raw]) => ({ cls, name: baselineName(raw) })),
+    Object.entries(this.state.c().baseline?.items ?? {}).map(([key, raw]) => {
+      const split = key.indexOf('|');
+      return {
+        key,
+        cls: split >= 0 ? key.slice(split + 1) : key,
+        character: split >= 0 ? key.slice(0, split) : '',
+        name: baselineName(raw),
+      };
+    }),
   );
 
-  protected removeBaseline(cls: string): void {
+  protected removeBaseline(key: string): void {
     const items = { ...this.state.c().baseline.items };
-    delete items[cls];
+    delete items[key];
     this.cfg.patch('baseline', { items });
   }
 

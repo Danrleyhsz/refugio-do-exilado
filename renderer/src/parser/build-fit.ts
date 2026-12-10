@@ -1,4 +1,4 @@
-import type { FollowItem } from '../../../ipc/models';
+import type { FollowItem, FollowStage } from '../../../ipc/models';
 import { flatModLines, modTemplate } from './item-diff';
 import type { ParsedItem } from './item-parser';
 
@@ -48,6 +48,26 @@ export function slotCandidates(item: ParsedItem): string[] {
   if (TWO_HAND.test(cls)) return ['weapon'];
   if (ONE_HAND_OR_OFFHAND.test(cls)) return ['weapon', 'offhand'];
   return [];
+}
+
+export interface GemFit {
+  name: string;
+  desiredLevel: number | null;
+  currentLevel: number | null;
+  state: 'ready' | 'upar' | 'not';
+}
+
+// Gem checklist against the stage: is this gem in the build, and is it at the level
+// the guide asks for at this stage? (The EE2 fork's gemPhase/gemLevel check.)
+export function buildGemFit(item: ParsedItem, stage: FollowStage | null): GemFit | null {
+  if (!stage || (!/gem/i.test(item.itemClass) && item.rarity !== 'Gem')) return null;
+  const currentLevel = item.itemLevel ?? item.levelReq ?? null;
+  const name = item.name || item.base;
+  const found = (stage.groups ?? []).flatMap((g) => g.gems ?? []).find((g) => sameText(g.name, item.name) || sameText(g.name, item.base));
+  if (!found) return { name, desiredLevel: null, currentLevel, state: 'not' };
+  const desiredLevel = found.level ?? null;
+  const state = desiredLevel == null || currentLevel == null || currentLevel >= desiredLevel ? 'ready' : 'upar';
+  return { name: found.name || name, desiredLevel, currentLevel, state };
 }
 
 function fold(text: string): string {

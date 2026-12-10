@@ -46,7 +46,7 @@ module.exports = {
   config: {},
   lastEnvKey: '',
   // area = last { areaId, seed } from the log, for the zone layouts.
-  game: { atLogin: false, hasArea: false, campaign: false, area: null },
+  game: { atLogin: false, hasArea: false, campaign: false, area: null, character: '' },
   dragTimer: null,
   forceShowUntil: 0,
   lastHotkeyAt: 0,

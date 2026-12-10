@@ -1,6 +1,6 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { parseItem, type ParsedItem } from '../../parser/item-parser';
-import { buildFit, type BuildFit } from '../../parser/build-fit';
+import { buildFit, buildGemFit, type BuildFit, type GemFit } from '../../parser/build-fit';
 import { currentStageIndex } from '../builds/follow/follow-stage';
 import { bridge } from '../background/bridge';
 import { ConfigService } from '../background/config.service';
@@ -36,6 +36,9 @@ export class PriceCheckState {
   // Fit against the followed build's stage for this item level, when a build is followed.
   readonly fit = signal<BuildFit | null>(null);
   readonly fitStageTitle = signal('');
+  readonly gemFit = signal<GemFit | null>(null);
+  // Quick verdict: only the fit/baseline blocks, no price search.
+  readonly quick = signal(false);
   readonly plan = signal<PricePlan | null>(null);
   readonly listing = signal<Listing>('securable');
   readonly dirty = signal(false);
@@ -121,10 +124,10 @@ export class PriceCheckState {
   // When a newer check starts, older ones give up after each wait.
   private checkNo = 0;
 
-  async start(text: string, baselineRaw = ''): Promise<void> {
+  async start(text: string, baselineRaw = '', quick = false): Promise<void> {
     const check = ++this.checkNo;
     try {
-      await this.startCheck(text, check, baselineRaw);
+      await this.startCheck(text, check, baselineRaw, quick);
     } catch {
       // An unexpected error must not leave the window stuck on "preparing" with no message.
       if (check !== this.checkNo) return;
@@ -133,10 +136,12 @@ export class PriceCheckState {
     }
   }
 
-  private async startCheck(text: string, check: number, baselineRaw = ''): Promise<void> {
+  private async startCheck(text: string, check: number, baselineRaw = '', quick = false): Promise<void> {
     this.preparing.set(false);
+    this.quick.set(quick);
     this.baselineItem.set(null);
     this.fit.set(null);
+    this.gemFit.set(null);
     this.fitStageTitle.set('');
     this.pinned.set(false);
     this.problem.set(null);
@@ -186,6 +191,11 @@ export class PriceCheckState {
     }
     const plan = this.withDefaults(buildPlan(parsed, this.data, this.rangePct()));
     this.plan.set(plan);
+    // Quick verdict: the fit/baseline blocks above are the whole point; no price search.
+    if (quick) {
+      this.preparing.set(false);
+      return;
+    }
     // Lines the site did not recognise go to debug.log, so a player's report shows which mod failed.
     const fresh = plan.unmatched.filter((text) => !this.loggedUnmatched.has(text));
     fresh.forEach((text) => this.loggedUnmatched.add(text));
@@ -213,6 +223,7 @@ export class PriceCheckState {
       const stage = stages[idx];
       if (!stage) return;
       this.fit.set(buildFit(it, stage.items));
+      this.gemFit.set(buildGemFit(it, stage));
       this.fitStageTitle.set(stage.title);
     } catch {
       // No followed build reachable from this window: the fit line just stays hidden.

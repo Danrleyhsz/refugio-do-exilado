@@ -13,15 +13,15 @@ let pending = null;
 let copyId = -1;
 let poll = null;
 
-function startBaselineRegister(accel) {
+function startCopy(mode, accel) {
   const now = Date.now();
   const fg = foregroundInfo();
   if (!fg.poeFocused) {
     dlog('referência: atalho ignorado (jogo sem foco)', { cls: fg.className || '' });
     return;
   }
-  dlog('referência: tecla');
-  pending = { since: now, until: now + COPY_WAIT_MS };
+  dlog('referência: tecla', { modo: mode });
+  pending = { since: now, until: now + COPY_WAIT_MS, mode };
   if (modifiersOf(accel).includes('shift')) {
     copyId = copyItemAfterRelease(
       accel,
@@ -49,6 +49,14 @@ function startBaselineRegister(accel) {
   }, 40);
 }
 
+function startBaselineRegister(accel) {
+  startCopy('register', accel);
+}
+
+function startQuickVerdict(accel) {
+  startCopy('quick', accel);
+}
+
 function baselineRequestAge() {
   return pending && Date.now() < pending.until ? Date.now() - pending.since : -1;
 }
@@ -63,24 +71,34 @@ function takePendingBaseline() {
   return pend;
 }
 
+// References are per character when the log has named one (level line seen this
+// session); before level 2 on a fresh character the name is unknown, so the bare
+// class key is used — and still found first by baselineFor.
+function keyFor(itemClass) {
+  const character = shared.game?.character || '';
+  return character ? `${character}|${itemClass}` : itemClass;
+}
+
 function showBaseline(text) {
   const itemClass = itemClassOf(text);
   if (!itemClass) {
     dlog('referência: item sem classe reconhecível');
     return;
   }
-  const items = { ...(shared.config?.baseline?.items || {}), [itemClass]: text };
+  const items = { ...(shared.config?.baseline?.items || {}), [keyFor(itemClass)]: text };
   shared.config.baseline = { items };
   shared.configStore.write(shared.config);
   overlays.broadcastConfig();
   const name = itemNameOf(text);
-  dlog('referência salva', { cls: itemClass, name });
+  dlog('referência salva', { cls: itemClass, name, personagem: shared.game?.character || '' });
   overlays.send(shared.mainWin, 'baseline:registered', { itemClass, name });
 }
 
 function baselineFor(text) {
   const itemClass = itemClassOf(text);
-  return itemClass ? shared.config?.baseline?.items?.[itemClass] : undefined;
+  if (!itemClass) return undefined;
+  const items = shared.config?.baseline?.items || {};
+  return items[keyFor(itemClass)] ?? items[itemClass];
 }
 
-Object.assign(exports, { startBaselineRegister, baselineRequestAge, takePendingBaseline, showBaseline, baselineFor });
+Object.assign(exports, { startBaselineRegister, startQuickVerdict, baselineRequestAge, takePendingBaseline, showBaseline, baselineFor });

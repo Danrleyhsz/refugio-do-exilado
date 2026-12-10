@@ -9,7 +9,7 @@ registerHooks({
 });
 const { parseItem } = await import('../renderer/src/parser/item-parser.ts');
 const { diffItems, itemScore, resistTotals, verdictOf } = await import('../renderer/src/parser/item-diff.ts');
-const { buildFit, slotCandidates } = await import('../renderer/src/parser/build-fit.ts');
+const { buildFit, buildGemFit, slotCandidates } = await import('../renderer/src/parser/build-fit.ts');
 const { createRequire } = await import('node:module');
 const { itemClassOf, itemNameOf } = createRequire(import.meta.url)('../main/src/app/item-text.cjs');
 
@@ -104,4 +104,17 @@ assert.equal(buildFit(mk('Gloves', 'Dropadas', 'Shagreen Gloves', ['+9 to maximu
 
 assert.equal(buildFit(mk('Gloves', 'Dropadas', 'Shagreen Gloves', []), [planned('helmet', 'Elmo', 'Cap', 'rare', [])]), null, 'sem item planejado pro espaço, sem veredito');
 
-console.log('comparar dois itens: 31 testes OK');
+// Checklist de gemas: nível atual × nível pedido pelo guia na etapa.
+const gemStage = { groups: [{ label: '', enabled: true, gems: [
+  { name: 'Poisonburst Arrow', support: false, level: 17, gameId: '' },
+  { name: 'Multishot I', support: true, level: 1, gameId: '' },
+] }] };
+const gemItem = (cls, name, level) => ({ ...mk(cls, name, '', []), itemLevel: level });
+assert.equal(buildGemFit(gemItem('Gems', 'Poisonburst Arrow', 14), gemStage)?.state, 'upar', 'gema abaixo do nível do guia é pra upar');
+assert.equal(buildGemFit(gemItem('Gems', 'Poisonburst Arrow', 17), gemStage)?.state, 'ready', 'gema no nível do guia está pronta');
+assert.equal(buildGemFit(gemItem('Support Gems', 'Multishot I', 1), gemStage)?.state, 'ready', 'suporte no nível pedido');
+assert.equal(buildGemFit(gemItem('Gems', 'Frost Bomb', 5), gemStage)?.state, 'not', 'gema fora da etapa não é da build');
+assert.equal(buildGemFit(mk('Gloves', 'X', 'Y', []), gemStage), null, 'não-gema não tem checklist');
+assert.equal(buildGemFit(gemItem('Gems', 'Poisonburst Arrow', 14), null), null, 'sem etapa seguida, sem checklist');
+
+console.log('comparar dois itens: 37 testes OK');

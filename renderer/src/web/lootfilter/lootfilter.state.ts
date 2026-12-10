@@ -20,6 +20,9 @@ import type { SelectOption } from '../ui/select.component';
 import { LootfilterNoticeService } from './lootfilter-notice.service';
 import { LootfilterIconsService } from './lootfilter-icons.service';
 import { FilterGroup, buildGroups, groupLabelKey } from './lootfilter-groups';
+import { LogWatcherService } from '../background/log-watcher.service';
+import { actStarts, currentStageIndex } from '../builds/follow/follow-stage';
+import { buildBlocksText } from './build-blocks';
 import { tierId, tierName } from './lootfilter-text';
 
 export const CHANGES = 'changes';
@@ -52,6 +55,7 @@ const isError = <T>(r: LootfilterReply<T> | undefined): r is { error: Lootfilter
 @Injectable()
 export class LootfilterState {
   private i18n = inject(I18n);
+  private log = inject(LogWatcherService);
   private notice = inject(LootfilterNoticeService);
   private data = inject(DataService);
   readonly icons = inject(LootfilterIconsService);
@@ -431,6 +435,33 @@ export class LootfilterState {
       const r = await this.api.fetchUpdate();
       if (isError(r)) return this.fail(r);
       this.say(this.i18n.t(r.sent ? 'lf.fetchSent' : 'lf.fetchNotSent', { command: r.command }));
+    });
+  }
+
+  // Generated blocks for the followed build's current stage; they ride along at Apply.
+  async generateBuildBlocks(): Promise<void> {
+    await this.run(async () => {
+      const r = await bridge.follow.active();
+      const build = r.ok ? r.data : null;
+      if (!build) return this.say(this.i18n.t('lf.buildBlocks.noBuild'));
+      const idx = currentStageIndex(build.stages, this.log.level(), actStarts(this.data.areas()));
+      const stage = build.stages[idx];
+      if (!stage) return this.say(this.i18n.t('lf.buildBlocks.noBuild'));
+      const text = buildBlocksText(stage);
+      if (!text) return this.say(this.i18n.t('lf.buildBlocks.empty'));
+      const res = await this.api.buildBlocks(text);
+      if (isError(res)) return this.fail(res);
+      this.setStatus(res);
+      this.say(this.i18n.t('lf.buildBlocks.done', { stage: stage.title }));
+    });
+  }
+
+  async clearBuildBlocks(): Promise<void> {
+    await this.run(async () => {
+      const res = await this.api.buildBlocks(null);
+      if (isError(res)) return this.fail(res);
+      this.setStatus(res);
+      this.say(this.i18n.t('lf.buildBlocks.cleared'));
     });
   }
 

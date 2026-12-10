@@ -40,7 +40,12 @@ function createWatcher() {
       shared.game.atLogin = false;
       shared.game.campaign = isCampaignArea(ev.areaId);
       shared.game.area = { areaId: ev.areaId, seed: ev.seed || '' };
+      // Entering the fresh-character beach: the name from the last level line belongs
+      // to the previous character until this one levels up (baseline keys follow suit).
+      if (ev.areaId === 'g1_1') shared.game.character = '';
       layoutWindow.onAreaChanged();
+    } else if (ev.type === 'level') {
+      shared.game.character = ev.character || '';
     } else if (ev.type === 'login') {
       shared.game.atLogin = true;
     } else if (ev.type === 'status') {

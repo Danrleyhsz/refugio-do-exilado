@@ -149,7 +149,8 @@ async function clipboardTickInner() {
       if (ok) {
         const basePend = baseline.takePendingBaseline();
         if (basePend && Date.now() < basePend.until) {
-          baseline.showBaseline(text);
+          if (basePend.mode === 'quick') priceWindow.showPriceQuick(text);
+          else baseline.showBaseline(text);
           return;
         }
         const pend = priceWindow.takePendingPrice();

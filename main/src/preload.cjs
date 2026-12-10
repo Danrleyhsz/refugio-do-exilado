@@ -235,6 +235,7 @@ contextBridge.exposeInMainWorld('exilado', {
     undo: (index) => ipcRenderer.invoke('lootfilter:undo', index),
     resetLook: (target) => ipcRenderer.invoke('lootfilter:reset-look', target),
     reset: (categories) => ipcRenderer.invoke('lootfilter:reset', categories),
+    buildBlocks: (text) => ipcRenderer.invoke('lootfilter:build-blocks', text),
     apply: () => ipcRenderer.invoke('lootfilter:apply'),
     fetchUpdate: () => ipcRenderer.invoke('lootfilter:fetch-update'),
     sounds: () => ipcRenderer.invoke('lootfilter:sounds'),

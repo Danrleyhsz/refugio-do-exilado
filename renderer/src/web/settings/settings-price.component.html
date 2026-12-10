@@ -111,14 +111,14 @@
 <h3 class="set-group gap">{{ 'set.price.baseline.g' | t }}</h3>
 <p class="set-note">{{ 'set.price.baseline.d' | t }}</p>
 
-@for (b of baselines(); track b.cls) {
+@for (b of baselines(); track b.key) {
   <div class="set-row">
     <div class="set-label">
       <span class="t">{{ b.name || b.cls }}</span>
-      <span class="d">{{ b.cls }}</span>
+      <span class="d">{{ b.character ? b.character + ' · ' : '' }}{{ b.cls }}</span>
     </div>
     <div class="set-ctrl">
-      <button class="btn small" (click)="removeBaseline(b.cls)">{{ 'set.price.baseline.remove' | t }}</button>
+      <button class="btn small" (click)="removeBaseline(b.key)">{{ 'set.price.baseline.remove' | t }}</button>
     </div>
   </div>
 } @empty {

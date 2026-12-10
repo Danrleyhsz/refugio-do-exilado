@@ -25,10 +25,12 @@
         <app-stat-list />
       }
 
-      <app-action-bar />
-      <app-price-estimate />
-      @if (p.mode === 'search' || p.mode === 'bulk') {
-        <app-result-options />
+      @if (!state.quick()) {
+        <app-action-bar />
+        <app-price-estimate />
+        @if (p.mode === 'search' || p.mode === 'bulk') {
+          <app-result-options />
+        }
       }
 
       @if (svc.error(); as e) {

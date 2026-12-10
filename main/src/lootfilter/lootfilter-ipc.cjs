@@ -16,6 +16,7 @@ const { applyIntents, validateIntent, cleanTarget } = require('./filter-intents.
 const { mergeIntents, withoutLook } = require('./filter-changes.cjs');
 const { buildView } = require('./filter-view.cjs');
 const sounds = require('./alert-sounds.cjs');
+const { applyBuildBlocks } = require('./build-blocks.cjs');
 
 const FOCUS_WAIT_MS = 1500;
 const FOCUS_POLL_MS = 50;
@@ -64,6 +65,8 @@ function loadBase(online) {
   return cache.filter;
 }
 
+const changesKeyNow = (name) => lfStore.changesKey({ i: lfStore.intentsFor(name), b: lfStore.getData().buildBlocks || '' });
+
 function status() {
   const dir = gameDir();
   const online = dir ? paths.listOnlineFilters(dir) : [];
@@ -79,7 +82,10 @@ function status() {
     changes: data.active ? lfStore.intentsFor(data.active.name).length : 0,
     appliedAt: applied ? applied.at : null,
     updateAvailable: !!applied && applied.hash !== current.hash,
-    pending: !!current && (applied ? applied.changes !== lfStore.changesKey(lfStore.intentsFor(current.name)) : lfStore.intentsFor(current.name).length > 0),
+    pending:
+      !!current &&
+      (applied ? applied.changes !== changesKeyNow(current.name) : lfStore.intentsFor(current.name).length > 0 || !!data.buildBlocks),
+    buildBlocks: !!data.buildBlocks,
     localName: paths.LOCAL_NAME,
   };
 }
@@ -174,12 +180,13 @@ async function applyToGame() {
   const target = paths.localFilterPath(ctx.dir);
   try {
     lfStore.backupLocal(target);
-    lfStore.writeAtomic(target, serializeFilter(stripOnlineHeader(filter)));
+    const text = applyBuildBlocks(serializeFilter(stripOnlineHeader(filter)), lfStore.getData().buildBlocks || '');
+    lfStore.writeAtomic(target, text);
   } catch (err) {
     dlog('lootfilter: erro ao gravar', { code: errorCode(err) });
     return { error: 'write-failed' };
   }
-  lfStore.markApplied(ctx.online.name, ctx.online.hash, lfStore.changesKey(intents));
+  lfStore.markApplied(ctx.online.name, ctx.online.hash, changesKeyNow(ctx.online.name));
   checkForUpdate(true);
   const sent = await sendToGame(`/itemfilter ${paths.LOCAL_NAME}`);
   dlog('lootfilter: aplicado', { changes: intents.length, unresolved: unresolved.length, sent });
@@ -283,6 +290,15 @@ function registerLootfilterIpc() {
       const reply = raw && raw.kind === 'custom' ? sounds.customSound(gameDir(), raw.file) : await sounds.gameSound(raw && raw.id);
       if (reply.code) dlog('lootfilter: som do jogo falhou', { code: reply.code });
       return reply.error ? { error: reply.error } : { mime: reply.mime, data: new Uint8Array(reply.data) };
+    }),
+  );
+  ipcMain.handle(
+    'lootfilter:build-blocks',
+    call(async (raw) => {
+      const text = raw === null || raw === '' ? '' : String(raw);
+      if (text.length > 20000 || text.includes('\0')) return { error: 'invalid' };
+      lfStore.setBuildBlocks(text);
+      return status();
     }),
   );
   ipcMain.handle('lootfilter:apply', call(applyToGame));

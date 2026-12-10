@@ -604,6 +604,7 @@ export interface LootfilterStatus {
   appliedAt: number | null;
   updateAvailable: boolean;
   pending: boolean;
+  buildBlocks: boolean;
   localName: string;
 }
 
@@ -666,6 +667,7 @@ export interface ExiladoLootfilterApi {
   resetLook(target: LootfilterTarget): Promise<LootfilterReply<LootfilterView>>;
   undo(index: number): Promise<LootfilterReply<LootfilterView>>;
   reset(types?: string[]): Promise<LootfilterReply<LootfilterView>>;
+  buildBlocks(text: string | null): Promise<LootfilterReply<LootfilterStatus>>;
   apply(): Promise<LootfilterReply<{ written: boolean; sent: boolean; unresolved: number; command: string }>>;
   fetchUpdate(): Promise<LootfilterReply<{ sent: boolean; command: string }>>;
   sounds(): Promise<LootfilterReply<{ game: boolean; custom: string[] }>>;
@@ -696,7 +698,7 @@ export interface ExiladoCompareApi {
 }
 
 export interface ExiladoPriceApi {
-  onShow(cb: (p: { text: string; locked: boolean; baselineRaw?: string }) => void): Unsub;
+  onShow(cb: (p: { text: string; locked: boolean; quick?: boolean; baselineRaw?: string }) => void): Unsub;
   size(height: number): void;
   close(): void;
   pin(on: boolean): void;

@@ -25,6 +25,29 @@ function fmt(n: number): string {
   imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (gemView(); as g) {
+      <div class="fit" [class.good]="g.state === 'ready'" [class.bad]="g.state === 'upar'">
+        @switch (g.state) {
+          @case ('ready') {
+            <span>{{ 'price.gemfit.ready' | t: { name: g.name, level: g.desiredLevel ?? g.currentLevel ?? '?' } }}</span>
+          }
+          @case ('upar') {
+            @if (g.currentLevel == null) {
+              <span>{{ 'price.gemfit.uparNoLevel' | t: { name: g.name, level: g.desiredLevel ?? '?' } }}</span>
+            } @else {
+              <span>{{ 'price.gemfit.upar' | t: { name: g.name, level: g.desiredLevel ?? '?', current: g.currentLevel } }}</span>
+            }
+          }
+          @default {
+            <span>{{ 'price.gemfit.not' | t: { name: g.name } }}</span>
+          }
+        }
+        @if (g.title) {
+          <span class="muted">· {{ g.title }}</span>
+        }
+      </div>
+    }
+
     @if (fitView(); as f) {
       <div class="fit" [class.good]="f.verdict === 'exact' || f.verdict === 'base' || f.verdict === 'fits'" [class.bad]="f.verdict === 'no'">
         @switch (f.verdict) {
@@ -218,6 +241,12 @@ export class BaselineDiffComponent {
   private state = inject(PriceCheckState);
 
   protected readonly fmt = fmt;
+
+  protected readonly gemView = computed(() => {
+    const g = this.state.gemFit();
+    if (!g) return null;
+    return { ...g, title: this.state.fitStageTitle() };
+  });
 
   protected readonly fitView = computed(() => {
     const f = this.state.fit();

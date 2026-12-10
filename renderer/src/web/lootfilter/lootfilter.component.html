@@ -51,6 +51,10 @@
               <input class="head-search" type="search" [value]="state.query()" (input)="onSearch($any($event.target).value)" [placeholder]="'lf.search' | t" [attr.aria-label]="'lf.search' | t" />
               <app-select [options]="filterOptions()" [value]="st.active.file" [label]="'lf.filter' | t" (valueChange)="state.select($any($event))" [disabled]="state.busy()" />
               <button class="btn" (click)="state.fetchUpdate()" [disabled]="state.busy()" [title]="'lf.fetchTip' | t"><app-icon name="download" [size]="16" /> {{ 'lf.fetch' | t }}</button>
+              <button class="btn" (click)="state.generateBuildBlocks()" [disabled]="state.busy()" [title]="'lf.buildBlocks.tip' | t"><app-icon name="hammer" [size]="16" /> {{ 'lf.buildBlocks.generate' | t }}</button>
+              @if (st.buildBlocks) {
+                <button class="btn" (click)="state.clearBuildBlocks()" [disabled]="state.busy()">{{ 'lf.buildBlocks.clear' | t }}</button>
+              }
               <button class="btn primary" (click)="state.apply()" [disabled]="state.busy()" [title]="'lf.applyTip' | t"><app-icon name="check" [size]="16" /> {{ 'lf.apply' | t }}</button>
             </app-page-head>
 
@@ -60,6 +64,10 @@
               <span>{{ appliedText() }}</span>
               <span class="dot"></span>
               <span class="muted">{{ 'lf.localName' | t: { name: st.localName } }}</span>
+              @if (st.buildBlocks) {
+                <span class="dot"></span>
+                <span>{{ 'lf.buildBlocks.on' | t }}</span>
+              }
               @for (p of picks(); track p) {
                 <span class="dot"></span>
                 <span>{{ p }}</span>

@@ -78,9 +78,9 @@ function endPriceDrag() {
 let priceBooting = false;
 let pendingPrice = null;
 
-function showPrice(text, locked) {
-  if (shared.priceWin && shared.priceWin.__ready) return doShowPrice(text, locked);
-  pendingPrice = { text, locked };
+function showPrice(text, locked, quick = false) {
+  if (shared.priceWin && shared.priceWin.__ready) return doShowPrice(text, locked, quick);
+  pendingPrice = { text, locked, quick };
   if (priceBooting) return;
   priceBooting = true;
   void (async () => {
@@ -88,7 +88,7 @@ function showPrice(text, locked) {
       if (!shared.priceWin) createPriceWindow();
       const ready = await overlays.whenOverlayReady(shared.priceWin, 'app-price-check');
       if (!ready) dlog('preço: janela não ficou pronta a tempo');
-      else if (pendingPrice) doShowPrice(pendingPrice.text, pendingPrice.locked);
+      else if (pendingPrice) doShowPrice(pendingPrice.text, pendingPrice.locked, pendingPrice.quick);
     } catch (err) {
       dlog('erro ao abrir a checagem de preço', String(err?.message || err));
     } finally {
@@ -98,7 +98,7 @@ function showPrice(text, locked) {
   })();
 }
 
-function doShowPrice(text, locked) {
+function doShowPrice(text, locked, quick = false) {
   if (!shared.priceWin) return;
   if (!shared.priceTipWin) priceTipWindow.createPriceTipWindow();
   itemWindow.hideItem();
@@ -113,7 +113,7 @@ function doShowPrice(text, locked) {
   endPriceDrag();
   priceState.holdMods = modifiersOf(locked ? shared.config?.hotkeys?.priceLocked : shared.config?.hotkeys?.priceCheck);
   startPriceWatch();
-  overlays.send(shared.priceWin, 'price:show', { text, locked: !!locked, baselineRaw: baseline.baselineFor(text) });
+  overlays.send(shared.priceWin, 'price:show', { text, locked: !!locked, quick: !!quick, baselineRaw: baseline.baselineFor(text) });
   placePriceWindow();
   shared.priceWin.showInactive();
 }
@@ -320,4 +320,8 @@ function takePendingPrice() {
   return pend;
 }
 
-Object.assign(exports, { createPriceWindow, isPriceVisible, hasPendingPrice, priceRequested, priceRequestAge, takePendingPrice, hidePrice, showPrice, startPriceCheck, registerPriceIpc });
+function showPriceQuick(text) {
+  showPrice(text, false, true);
+}
+
+Object.assign(exports, { createPriceWindow, isPriceVisible, hasPendingPrice, priceRequested, priceRequestAge, takePendingPrice, hidePrice, showPrice, showPriceQuick, startPriceCheck, registerPriceIpc });

@@ -50,7 +50,7 @@ export class PriceCheckComponent implements AfterViewInit, OnDestroy {
 
   constructor() {
     document.body.classList.add('hud-mode');
-    this.unsub = bridge.price.onShow((p) => void this.state.start(p.text, p.baselineRaw ?? ''));
+    this.unsub = bridge.price.onShow((p) => void this.state.start(p.text, p.baselineRaw ?? '', !!p.quick));
     // Warm-up so the first check does not wait for the network; a failure here is reported again by the check itself.
     void this.svc.prepare().catch(() => null);
   }

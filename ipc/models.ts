@@ -190,6 +190,7 @@ export interface AppConfig {
     priceLocked: string;
     itemMods: string;
     baselineItem: string;
+    quickVerdict: string;
     pobCompare: string;
     zoneLayouts: string;
     passiveTree: string;
