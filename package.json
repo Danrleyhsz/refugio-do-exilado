@@ -1,6 +1,6 @@
 {
   "name": "refugio-do-exilado",
-  "version": "1.10.0",
+  "version": "1.10.1",
   "scripts": {
     "ng": "ng",
     "content": "node dataParser/build-content.mjs",

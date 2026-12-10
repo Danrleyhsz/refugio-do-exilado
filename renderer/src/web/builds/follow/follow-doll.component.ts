@@ -5,6 +5,7 @@ import { TPipe } from '../../i18n/i18n';
 import { IconComponent } from '../../ui/icon.component';
 import { FollowArtService } from './follow-art.service';
 import { FollowItemTips, followRarity } from './follow-item-tip.service';
+import { basePathLabel } from './base-path';
 import { ItemBoxComponent } from '../../price-check/trade/item-box.component';
 
 interface SlotView {
@@ -178,7 +179,7 @@ export class FollowDollComponent {
 
   private fallbackIcon(item: FollowItem, kind: string): string {
     if (kind === 'weapon' || kind === 'offhand') {
-      const hit = BASE_ICON.find(([re]) => re.test(item.base) || re.test(item.name));
+      const hit = BASE_ICON.find(([re]) => re.test(item.base) || re.test(item.name) || re.test(basePathLabel(item.basePath)));
       if (hit) return hit[1];
     }
     return SLOT_ICON[kind] ?? 'bag';

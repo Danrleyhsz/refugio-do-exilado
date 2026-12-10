@@ -93,6 +93,9 @@ export interface FollowItem {
   slot: FollowSlot;
   name: string;
   base: string;
+  // Source base identifier (GGG metadata path from Maxroll planner items)? Unnamed
+  // planner rares carry no display base; the UI derives a category label from this.
+  basePath?: string;
   rarity: 'normal' | 'magic' | 'rare' | 'unique' | string;
   // The first implicitCount lines are implicits.
   mods: string[];

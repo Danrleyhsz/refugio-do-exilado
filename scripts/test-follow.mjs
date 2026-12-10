@@ -93,6 +93,32 @@ const cleanedStage = (extra = {}) => followStore.cleanBuild({
 same([cleanedStage().level, cleanedStage().levelFrom], [22, 'title'], 'build antiga: nível reparado pelo título ao carregar');
 same([cleanedStage({ userLevel: 40 }).level, cleanedStage({ userLevel: 40 }).userLevel], [1, 40], 'nível digitado pelo usuário não é tocado');
 
+// --- unnamed planner rares: category label derived from the metadata base path ---
+const { basePathLabel } = await import('../renderer/src/web/builds/follow/base-path.ts');
+same(basePathLabel('Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow7'), 'Bow', 'arco sem nome vira Bow');
+same(basePathLabel('Metadata/Items/Armours/BodyArmours/FourBodyDexInt6Endgame'), 'Body Armour (Dex/Int)', 'peitoral com atributos do código');
+same(basePathLabel('Metadata/Items/Armours/Helmets/FourHelmetDex7Endgame'), 'Helmet (Dex)', 'elmo de dex');
+same(basePathLabel('Metadata/Items/Quivers/FourQuiver11'), 'Quiver', 'aljava sem atributo no código');
+same(basePathLabel('Metadata/Items/Armours/Gloves/FourGlovesStrInt1'), 'Gloves (Str/Int)', 'luvas str/int');
+same(basePathLabel('Metadata/Items/Flasks/FourCharm6', 'charm1'), 'Charm', 'charm rotulado pelo slot, não pela pasta');
+same(basePathLabel(''), '', 'sem caminho, sem rótulo');
+same(basePathLabel(undefined), '', 'caminho ausente, sem rótulo');
+
+const withBasePath = followStore.cleanBuild({
+  format: 1, id: 'test2', name: 'x', className: 'Ranger', ascendancy: '',
+  source: { kind: 'maxroll', url: '' }, importedAt: 1, notes: '',
+  stages: [{ ...rawStage({}), items: [{ slot: 'body', name: '', base: '', basePath: 'Metadata/Items/Armours/BodyArmours/FourBodyDex12', rarity: 'rare', mods: ['+65 to maximum Life'], implicitCount: 0 }] }],
+  pob: null,
+});
+same(withBasePath.stages[0].items[0].basePath, 'Metadata/Items/Armours/BodyArmours/FourBodyDex12', 'caminho da base sobrevive ao carregar');
+const badBasePath = followStore.cleanBuild({
+  format: 1, id: 'test2', name: 'x', className: 'Ranger', ascendancy: '',
+  source: { kind: 'maxroll', url: '' }, importedAt: 1, notes: '',
+  stages: [{ ...rawStage({}), items: [{ slot: 'body', name: '', base: '', basePath: 'C:\\Users\\x\\file', rarity: 'rare', mods: ['+65 to maximum Life'], implicitCount: 0 }] }],
+  pob: null,
+});
+same(badBasePath.stages[0].items[0].basePath, undefined, 'caminho fora do padrão é descartado');
+
 // --- PoB items and notes ---
 const item = pobData.parseItem(`Rarity: RARE
 Rapture Spiral

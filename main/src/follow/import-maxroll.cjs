@@ -103,6 +103,9 @@ function itemOf(it) {
   return {
     name,
     base: unique?.base || '',
+    // Planner base identity by metadata path: unnamed rares have no display base, and
+    // the UI derives a category label from this instead of a bare "rare item".
+    basePath: typeof it?.base === 'string' && it.base.startsWith('Metadata/') ? it.base : '',
     rarity: String(it?.rarity || ''),
     mods: [...implicits, ...explicits],
     implicitCount: implicits.length,
