@@ -2,6 +2,7 @@ import { Injectable, inject, signal } from '@angular/core';
 import { Subject } from 'rxjs';
 import { bridge } from './bridge';
 import { ConfigService } from './config.service';
+import { forgetsStaleCharacter } from './fresh-start';
 import type { EnvInfo, LogAreaEvent, LogEvent, LogLevelEvent } from './models';
 
 const LEVEL_KEY = 'gde.lastLevel';
@@ -67,6 +68,9 @@ export class LogWatcherService {
       case 'area':
         this.areaId.set(ev.areaId);
         this.areaLevel.set(ev.areaLevel);
+        // Fresh character on the beach: a saved/backscanned higher level belongs to a
+        // deleted character. Forget it now; the level-2 line will name the new one.
+        if (forgetsStaleCharacter(ev.areaId, this.level())) this.forgetCharacter();
         this.area$.next(ev);
         if (!ev.initial) this.areaEntered$.next(ev);
         break;
@@ -101,6 +105,18 @@ export class LogWatcherService {
     this.character.set(saved.character);
     this.className.set(saved.className);
     this.level.set(saved.level);
+  }
+
+  private forgetCharacter(): void {
+    this.seeded = false;
+    this.character.set('');
+    this.className.set('');
+    this.level.set(null);
+    try {
+      localStorage.removeItem(LEVEL_KEY);
+    } catch {
+      /* storage blocked: the level just is not remembered */
+    }
   }
 
   private saveLevel(ev: LogLevelEvent): void {
