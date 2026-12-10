@@ -1,6 +1,8 @@
 import { Injectable, computed, effect, inject } from '@angular/core';
 import { bridge } from '../background/bridge';
 import { I18n } from '../i18n/i18n';
+import { ConfigService } from '../background/config.service';
+import { HOTKEY_GROUPS } from '../ui/hotkey-field.component';
 import type { WidgetSnapshot } from '../background/models';
 import { ToolsService, clock, hhmm } from './tools.service';
 
@@ -9,6 +11,7 @@ import { ToolsService, clock, hhmm } from './tools.service';
 export class WidgetSyncService {
   private tools = inject(ToolsService);
   private i18n = inject(I18n);
+  private cfg = inject(ConfigService);
 
   // Only changes when the text changes (the clock ticks 4x per second).
   private readonly snapshot = computed<WidgetSnapshot>(
@@ -30,9 +33,22 @@ export class WidgetSyncService {
         .notes()
         .filter((n) => n.pinned)
         .map((n) => ({ id: n.id, title: n.title.trim() || n.text.trim().split('\n')[0].slice(0, 40), text: n.title.trim() ? n.text : '', icon: n.icon || 'edit', tasks: n.tasks ?? [] })),
+      keys: this.cheatSheet(),
     }),
     { equal: (x, y) => JSON.stringify(x) === JSON.stringify(y) },
   );
+
+  // Keys pressed in game only (the overlay group works just with an overlay open); unassigned keys are left out.
+  private cheatSheet(): WidgetSnapshot['keys'] {
+    const c = this.cfg.config();
+    if (!c.hud.keysWidget) return [];
+    return HOTKEY_GROUPS.filter((g) => g.id !== 'overlay')
+      .map((g) => ({
+        group: this.i18n.t('set.hk.group.' + g.id),
+        items: g.keys.filter((k) => c.hotkeys[k] && (k !== 'omnikey' || c.itemInfo.omnikey)).map((k) => ({ key: c.hotkeys[k], label: this.i18n.t('settings.hk.' + k) })),
+      }))
+      .filter((g) => g.items.length);
+  }
 
   constructor() {
     effect(() => bridge.widgets.sendState(this.snapshot()));
@@ -65,6 +81,9 @@ export class WidgetSyncService {
           break;
         case 'note-task':
           this.tools.toggleTask(cmd.id, cmd.taskId);
+          break;
+        case 'keys-close':
+          this.cfg.patch('hud', { keysWidget: false });
           break;
       }
     });

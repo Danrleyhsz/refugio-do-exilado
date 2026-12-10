@@ -104,6 +104,7 @@ function zoomOf(win) {
   if (win === shared.liveWin) return kindZoom('live');
   if (win === shared.widgetWins?.alarm) return kindZoom('alarm');
   if (win === shared.widgetWins?.note) return kindZoom('note');
+  if (win === shared.widgetWins?.keys) return kindZoom('keys');
   return overlayZoom();
 }
 

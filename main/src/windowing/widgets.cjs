@@ -9,13 +9,13 @@ const { kindZoom, applyZoom } = require('./zoom.cjs');
 const overlays = require('./overlays.cjs');
 const { showOverlay, hideOverlay } = require('./overlay-show.cjs');
 
-const WIDGET_KINDS = ['alarm', 'note'];
+const WIDGET_KINDS = ['alarm', 'note', 'keys'];
 
-const WIDGET_WIDTH = { alarm: 340, note: 330 };
+const WIDGET_WIDTH = { alarm: 340, note: 330, keys: 330 };
 const widgetWins = shared.widgetWins;
 const widgetShown = {};
 const widgetDrag = {};
-const widgetSize = { alarm: 120, note: 140 };
+const widgetSize = { alarm: 120, note: 140, keys: 300 };
 let widgetStore = null;
 let widgetPos = {};
 let widgetState = null;
@@ -28,9 +28,10 @@ function loadWidgetPositions(dataDir) {
 function widgetDefaultPosition(kind) {
   const { bounds } = screen.getPrimaryDisplay();
   const z = kindZoom(kind);
-  return kind === 'alarm'
-    ? { x: Math.round(bounds.x + bounds.width - (WIDGET_WIDTH.alarm + 24) * z), y: Math.round(bounds.y + 90 * z) }
-    : { x: Math.round(bounds.x + 24 * z), y: Math.round(bounds.y + 140 * z) };
+  if (kind === 'alarm') return { x: Math.round(bounds.x + bounds.width - (WIDGET_WIDTH.alarm + 24) * z), y: Math.round(bounds.y + 90 * z) };
+  // Cheat sheet on the right, below the alarms; notes on the left.
+  if (kind === 'keys') return { x: Math.round(bounds.x + bounds.width - (WIDGET_WIDTH.keys + 24) * z), y: Math.round(bounds.y + 260 * z) };
+  return { x: Math.round(bounds.x + 24 * z), y: Math.round(bounds.y + 140 * z) };
 }
 
 function createWidgetWindow(kind) {
@@ -81,8 +82,9 @@ function evalWidgets(fg = shared.lastFg) {
   const want = {
     alarm: !!widgetState.alarmOverlay && widgetState.alarms.length > 0 && (inGame || ringing),
     note: widgetState.notes.length > 0 && inGame,
+    keys: widgetState.keys.length > 0 && inGame,
   };
-  const hasContent = { alarm: !!widgetState.alarmOverlay && widgetState.alarms.length > 0, note: widgetState.notes.length > 0 };
+  const hasContent = { alarm: !!widgetState.alarmOverlay && widgetState.alarms.length > 0, note: widgetState.notes.length > 0, keys: widgetState.keys.length > 0 };
   for (const kind of WIDGET_KINDS) {
     let win = widgetWins[kind];
     if (win && win.isDestroyed()) win = widgetWins[kind] = null;
@@ -106,8 +108,9 @@ function evalWidgets(fg = shared.lastFg) {
   }
 }
 
+// Only OBS asks: the cheat sheet is for the player, never shown on stream.
 function widgetHasContent(kind) {
-  if (!widgetState) return false;
+  if (!widgetState || kind === 'keys') return false;
   return kind === 'alarm' ? !!widgetState.alarmOverlay && widgetState.alarms.length > 0 : widgetState.notes.length > 0;
 }
 
@@ -119,7 +122,7 @@ function raiseShownWidgets() {
 function registerWidgetIpc() {
   ipcMain.on('widgets:state', (_e, state) => {
     // evalWidgets runs every second and reads both lists.
-    widgetState = state && typeof state === 'object' && Array.isArray(state.alarms) && Array.isArray(state.notes) ? state : null;
+    widgetState = state && typeof state === 'object' && Array.isArray(state.alarms) && Array.isArray(state.notes) ? { ...state, keys: Array.isArray(state.keys) ? state.keys : [] } : null;
     for (const kind of WIDGET_KINDS) overlays.send(widgetWins[kind], 'widgets:state', widgetState);
     evalWidgets();
   });

@@ -7,6 +7,14 @@ import { assignHotkey } from './hotkey-swap';
 
 export type HotkeyName = keyof AppConfig['hotkeys'];
 
+// Same order in Settings and in the in-game cheat sheet.
+export const HOTKEY_GROUPS: { id: string; keys: HotkeyName[] }[] = [
+  { id: 'campaign', keys: ['next', 'prev', 'pause', 'toggleHud'] },
+  { id: 'game', keys: ['omnikey', 'zoneLayouts', 'passiveTree', 'stashPrices', 'runeshape', 'followBuild', 'liveSearch', 'pobCompare', 'priceLocked', 'priceCheck', 'itemMods', 'baselineItem', 'quickVerdict', 'regexMenu', 'macroMenu', 'hideout'] },
+  // Read only while an overlay is open with the mouse over it (the game still gets them).
+  { id: 'overlay', keys: ['gemSetPrev', 'gemSetNext', 'treePrev', 'treeNext', 'treeZoomIn', 'treeZoomOut', 'treeUp', 'treeDown', 'treeLeft', 'treeRight'] },
+];
+
 // `single`: a key read inside an open overlay (one key, no modifiers, saved as Windows names it; see singleKeyName).
 const RESERVED = new Set(['Ctrl+Alt+C', 'Ctrl+C', 'Ctrl+V', 'Ctrl+F', 'Ctrl+A']);
 

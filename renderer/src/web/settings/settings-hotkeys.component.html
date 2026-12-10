@@ -3,6 +3,14 @@
   <p>{{ 'set.hotkeys.sub' | t }}</p>
 </header>
 
+<label class="set-row">
+  <div class="set-label">
+    <span class="t">{{ 'set.hk.cheat' | t }}</span>
+    <span class="d">{{ 'set.hk.cheat.d' | t }}</span>
+  </div>
+  <div class="set-ctrl"><input type="checkbox" class="toggle" [checked]="state.c().hud.keysWidget" (change)="state.patchBool('hud', 'keysWidget', $event)" /></div>
+</label>
+
 @if (log.env().gameElevated) {
   <div class="callout">
     <app-icon name="info" [size]="20" />

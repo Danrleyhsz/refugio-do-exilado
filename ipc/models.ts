@@ -177,6 +177,8 @@ export interface AppConfig {
     // Multiplier on top of `scale` (1 = same as the others).
     sizes: OverlaySizes;
     layout: HudLayout;
+    // In-game card listing the hotkeys.
+    keysWidget: boolean;
     position?: { x: number; y: number };
   };
   // Global keys register only with PoE2 in front; from gemSetPrev on, keys are read inside an open overlay and never taken from the game.
@@ -360,13 +362,15 @@ export interface HudQuestItem {
   verb: QuestVerb;
 }
 
-export type WidgetKind = 'alarm' | 'note';
+export type WidgetKind = 'alarm' | 'note' | 'keys';
 
 export interface WidgetSnapshot {
   alarmOverlay: boolean;
   // `at`: set for a time of day (no pause or restart).
   alarms: { id: string; label: string; time: string; state: 'running' | 'paused' | 'ringing'; pct: number; at: boolean; detail: string }[];
   notes: { id: string; title: string; text: string; icon: string; tasks: { id: string; text: string; done: boolean }[] }[];
+  // Hotkey cheat sheet: empty when turned off.
+  keys: { group: string; items: { key: string; label: string }[] }[];
 }
 
 export type WidgetCommand =
@@ -374,6 +378,7 @@ export type WidgetCommand =
   | { type: 'alarm-close' }
   | { type: 'note-unpin'; id: string }
   | { type: 'note-close' }
+  | { type: 'keys-close' }
   | { type: 'note-task'; id: string; taskId: string };
 
 export interface TimerRun {
