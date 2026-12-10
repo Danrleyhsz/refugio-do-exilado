@@ -1,8 +1,8 @@
 'use strict';
-// Dois modos:
-// - OWN_REPO vazio (hoje): só CHECA o Guia do Exilado (app de origem) e avisa que saiu versão nova
-//   para revisarmos se compensa portar. NUNCA baixa/instala de lá.
-// - OWN_REPO preenchido (repo próprio publicado): auto-update real, com SHA-256 conferido.
+// Duas checagens ao mesmo tempo:
+// - OWN_REPO (nosso): auto-update real, com SHA-256 conferido, quando sai versão nova nossa.
+// - UPSTREAM_REPO (Guia do Exilado, app de origem): só AVISA que saiu versão nova para revisarmos
+//   se compensa portar. NUNCA baixa/instala de lá. Se os dois tiverem novidade, o nosso tem prioridade.
 const { app } = require('electron');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -12,12 +12,10 @@ const { Readable, Transform } = require('node:stream');
 const { pipeline } = require('node:stream/promises');
 const { tr } = require('./lang.cjs');
 
-// Repo próprio para auto-update real. Vazio = modo revisão do app de origem (abaixo).
-const OWN_REPO = '';
+const OWN_REPO = 'Danrleyhsz/refugio-do-exilado';
 const UPSTREAM_REPO = 'zahduk/guia-do-exilado';
 // Versão do Guia do Exilado que já incorporamos nesta base. Versão maior que esta = novidade para revisar.
 const BASE_UPSTREAM_VERSION = '0.8.3';
-const REPO = OWN_REPO || UPSTREAM_REPO;
 /** Longest wait for the release check, and longest time the installer download may go without receiving any data. */
 const CHECK_TIMEOUT_MS = 15000;
 const DOWNLOAD_STALL_MS = 60 * 1000;
@@ -58,31 +56,40 @@ class Updater {
     this.emit(this.status);
   }
 
+  async fetchLatest(repo) {
+    const res = await fetch(`https://api.github.com/repos/${repo}/releases/latest`, { headers: HEADERS, signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
+    if (res.status === 404) return null;
+    if (!res.ok) throw new Error(tr('GitHub respondeu ', 'GitHub replied ') + res.status);
+    return res.json();
+  }
+
   async check() {
     if (this.busy) return this.status;
     this.set({ state: 'checking', error: undefined });
     try {
-      const res = await fetch(`https://api.github.com/repos/${REPO}/releases/latest`, { headers: HEADERS, signal: AbortSignal.timeout(CHECK_TIMEOUT_MS) });
-      if (res.status === 404) {
-        this.set({ state: 'none', checkedAt: Date.now() });
-        return this.status;
+      const [ownRes, upRes] = await Promise.allSettled([this.fetchLatest(OWN_REPO), this.fetchLatest(UPSTREAM_REPO)]);
+      if (ownRes.status === 'rejected' && upRes.status === 'rejected') throw ownRes.reason;
+      const own = ownRes.status === 'fulfilled' ? ownRes.value : null;
+      const up = upRes.status === 'fulfilled' ? upRes.value : null;
+      const ownTag = own ? String(own.tag_name || '').replace(/^v/i, '') : '';
+      const upTag = up ? String(up.tag_name || '').replace(/^v/i, '') : '';
+      const ownAvailable = !!own && isNewer(ownTag, this.current);
+      // Upstream: "nova" é em relação à versão do Guia já incorporada nesta base (nossos números
+      // são outros), e o aviso some depois que o usuário abre as novidades (markSeen).
+      const upAvailable = !!up && isNewer(upTag, BASE_UPSTREAM_VERSION) && upTag !== this.seenUpstream();
+      if (ownAvailable) {
+        this.release = own;
+        this.source = 'own';
+        this.set({ state: 'available', source: 'own', latest: ownTag, url: own.html_url, notes: String(own.body || '').slice(0, 4000), checkedAt: Date.now() });
+      } else if (upAvailable) {
+        this.release = up;
+        this.source = 'upstream';
+        this.set({ state: 'available', source: 'upstream', latest: upTag, url: up.html_url, notes: String(up.body || '').slice(0, 4000), checkedAt: Date.now() });
+      } else {
+        this.release = own || up;
+        this.set({ state: 'none', source: 'own', latest: ownTag || upTag, url: own?.html_url || up?.html_url, checkedAt: Date.now() });
       }
-      if (!res.ok) throw new Error(tr('GitHub respondeu ', 'GitHub replied ') + res.status);
-      const rel = await res.json();
-      this.release = rel;
-      const latest = String(rel.tag_name || '').replace(/^v/i, '');
-      // No modo upstream, "nova" é em relação à versão do Guia já incorporada nesta base
-      // (nossos números de versão são outros), e some depois que o usuário abre as novidades.
-      const available =
-        this.source === 'own' ? isNewer(latest, this.current) : isNewer(latest, BASE_UPSTREAM_VERSION) && latest !== this.seenUpstream();
-      this.set({
-        state: available ? 'available' : 'none',
-        latest,
-        url: rel.html_url,
-        notes: String(rel.body || '').slice(0, 4000),
-        checkedAt: Date.now(),
-      });
-      this.log('update check', { current: this.current, latest, available });
+      this.log('update check', { current: this.current, own: ownTag, upstream: upTag, ownAvailable, upAvailable });
     } catch (err) {
       this.set({ state: 'error', error: String(err.message || err) });
       this.log('update erro', String(err.message || err));
@@ -105,7 +112,7 @@ class Updater {
   // O usuário abriu as novidades do Guia: dispensa o aviso até sair outra versão.
   async markSeen() {
     const latest = this.status.latest || String(this.release?.tag_name || '').replace(/^v/i, '');
-    if (latest) {
+    if (latest && this.status.source === 'upstream') {
       try {
         fs.writeFileSync(this.seenFile(), JSON.stringify({ tag: latest }));
       } catch {
