@@ -9,6 +9,7 @@ registerHooks({
 });
 const { parseItem } = await import('../renderer/src/parser/item-parser.ts');
 const { diffItems, itemScore, resistTotals, verdictOf } = await import('../renderer/src/parser/item-diff.ts');
+const { buildFit, slotCandidates } = await import('../renderer/src/parser/build-fit.ts');
 const { createRequire } = await import('node:module');
 const { itemClassOf, itemNameOf } = createRequire(import.meta.url)('../main/src/app/item-text.cjs');
 
@@ -79,4 +80,28 @@ assert.equal(itemClassOf('Item Class: Gloves\nRarity: Rare\n'), 'Gloves', 'class
 assert.equal(itemClassOf('Classe do Item: Peitorais\nRaridade: Raro\n'), 'Peitorais', 'classe em português');
 assert.equal(itemNameOf('Item Class: Gloves\nRarity: Rare\nOld Gloves\nGauze Wraps\n'), 'Old Gloves', 'nome é a primeira linha útil');
 
-console.log('comparar dois itens: 22 testes OK');
+// É da build? (item planejado da etapa × item conferido)
+const mk = (cls, name, base, mods) => ({ itemClass: cls, name, base, rarity: 'Rare', mods: mods.map((t) => ({ kind: 'explicit', lines: [[{ text: t }]] })) });
+const planned = (slot, name, base, rarity, mods) => ({ slot, name, base, rarity, implicitCount: 0, mods });
+assert.deepEqual(slotCandidates(mk('Gloves', 'X', 'Y', [])), ['gloves'], 'luva vai pro espaço de luvas');
+assert.deepEqual(slotCandidates(mk('Bows', 'X', 'Y', [])), ['weapon'], 'arco é arma principal');
+assert.deepEqual(slotCandidates(mk('Quivers', 'X', 'Y', [])), ['offhand'], 'aljava é mão secundária');
+
+const slivertongue = planned('weapon', 'Slivertongue', 'Zealot Bow', 'unique', ['Arrows Fork']);
+assert.equal(buildFit(mk('Bows', 'Slivertongue', 'Zealot Bow', ['+9 to maximum Mana']), [slivertongue])?.verdict, 'exact', 'único planejado é o item da build');
+
+const plaguefinger = planned('gloves', 'Plaguefinger', 'Gauze Wraps', 'unique', ['+50 to Evasion Rating']);
+assert.equal(buildFit(mk('Gloves', 'Dropadas', 'Gauze Wraps', ['+40 to Evasion Rating']), [plaguefinger])?.verdict, 'base', 'mesma base do único planejado');
+
+const genericGloves = planned('gloves', '', 'Rawhide Gloves', 'rare', ['+65 to maximum Life', '12% increased Evasion', '+18 to Dexterity']);
+const fitGloves = mk('Gloves', 'Dropadas', 'Shagreen Gloves', ['+80 to maximum Life', '12% increased Evasion', '+22 to Dexterity']);
+assert.equal(buildFit(fitGloves, [genericGloves])?.verdict, 'fits', 'mods batem com o planejado');
+
+assert.equal(buildFit(mk('Bows', 'Outro Arco', 'Shortbow', ['+9 to maximum Mana']), [slivertongue])?.verdict, 'no', 'arco fora do plano não é da build');
+
+const placeholder = planned('gloves', '', '', 'rare', ['+65 to maximum Life']);
+assert.equal(buildFit(mk('Gloves', 'Dropadas', 'Shagreen Gloves', ['+9 to maximum Mana']), [placeholder])?.verdict, 'slot', 'planejado genérico só confirma o espaço');
+
+assert.equal(buildFit(mk('Gloves', 'Dropadas', 'Shagreen Gloves', []), [planned('helmet', 'Elmo', 'Cap', 'rare', [])]), null, 'sem item planejado pro espaço, sem veredito');
+
+console.log('comparar dois itens: 31 testes OK');

@@ -25,6 +25,31 @@ function fmt(n: number): string {
   imports: [TPipe],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
+    @if (fitView(); as f) {
+      <div class="fit" [class.good]="f.verdict === 'exact' || f.verdict === 'base' || f.verdict === 'fits'" [class.bad]="f.verdict === 'no'">
+        @switch (f.verdict) {
+          @case ('exact') {
+            <span>{{ 'price.buildfit.exact' | t: { name: f.plannedName || f.plannedBase } }}</span>
+          }
+          @case ('base') {
+            <span>{{ 'price.buildfit.base' | t: { base: f.plannedBase } }}</span>
+          }
+          @case ('fits') {
+            <span>{{ 'price.buildfit.fits' | t: { pct: f.pct ?? 0 } }}</span>
+          }
+          @case ('slot') {
+            <span>{{ 'price.buildfit.slot' | t }}</span>
+          }
+          @default {
+            <span>{{ 'price.buildfit.no' | t: { name: f.plannedName || f.plannedBase } }}</span>
+          }
+        }
+        @if (f.title) {
+          <span class="muted">· {{ f.title }}</span>
+        }
+      </div>
+    }
+
     @if (view(); as v) {
       <section class="baseline">
         <div class="head">
@@ -84,6 +109,23 @@ function fmt(n: number): string {
     }
   `,
   styles: `
+    .fit {
+      margin-top: 10px;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: baseline;
+      font-size: var(--fs-sm);
+      &.good {
+        color: #9fd8a8;
+      }
+      &.bad {
+        color: #e8785c;
+      }
+      .muted {
+        color: var(--muted);
+      }
+    }
     .baseline {
       border-top: 1px solid var(--line);
       margin-top: 10px;
@@ -176,6 +218,12 @@ export class BaselineDiffComponent {
   private state = inject(PriceCheckState);
 
   protected readonly fmt = fmt;
+
+  protected readonly fitView = computed(() => {
+    const f = this.state.fit();
+    if (!f) return null;
+    return { ...f, title: this.state.fitStageTitle(), pct: f.overlap == null ? null : Math.round(f.overlap * 100) };
+  });
 
   protected readonly view = computed(() => {
     const cur = this.state.item();

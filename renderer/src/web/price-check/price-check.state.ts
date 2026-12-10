@@ -1,5 +1,7 @@
 import { Injectable, computed, inject, signal } from '@angular/core';
 import { parseItem, type ParsedItem } from '../../parser/item-parser';
+import { buildFit, type BuildFit } from '../../parser/build-fit';
+import { currentStageIndex } from '../builds/follow/follow-stage';
 import { bridge } from '../background/bridge';
 import { ConfigService } from '../background/config.service';
 import { IconsService } from '../background/icons.service';
@@ -31,6 +33,9 @@ export class PriceCheckState {
   readonly item = signal<ParsedItem | null>(null);
   // Registered equipped reference for this item class, when one exists (baseline hotkey).
   readonly baselineItem = signal<ParsedItem | null>(null);
+  // Fit against the followed build's stage for this item level, when a build is followed.
+  readonly fit = signal<BuildFit | null>(null);
+  readonly fitStageTitle = signal('');
   readonly plan = signal<PricePlan | null>(null);
   readonly listing = signal<Listing>('securable');
   readonly dirty = signal(false);
@@ -131,6 +136,8 @@ export class PriceCheckState {
   private async startCheck(text: string, check: number, baselineRaw = ''): Promise<void> {
     this.preparing.set(false);
     this.baselineItem.set(null);
+    this.fit.set(null);
+    this.fitStageTitle.set('');
     this.pinned.set(false);
     this.problem.set(null);
     this.showHidden.set(false);
@@ -162,6 +169,7 @@ export class PriceCheckState {
       const bl = parseItem(this.itemLang.translate(baselineRaw));
       this.baselineItem.set(bl && bl.itemClass === parsed.itemClass ? bl : null);
     }
+    if (parsed) void this.loadBuildFit(parsed, check);
     if (!parsed) {
       this.problem.set(this.i18n.t('price.notItem'));
       return;
@@ -192,6 +200,23 @@ export class PriceCheckState {
       return;
     }
     await this.search();
+  }
+
+  // The followed build's stage for the item level (the price window has no character
+  // level of its own; the item level is the closest proxy while leveling).
+  private async loadBuildFit(it: ParsedItem, check: number): Promise<void> {
+    try {
+      const r = await bridge.follow.active();
+      if (check !== this.checkNo || !r.ok || !r.data) return;
+      const stages = r.data.stages;
+      const idx = currentStageIndex(stages, it.itemLevel ?? null, new Map());
+      const stage = stages[idx];
+      if (!stage) return;
+      this.fit.set(buildFit(it, stage.items));
+      this.fitStageTitle.set(stage.title);
+    } catch {
+      // No followed build reachable from this window: the fit line just stays hidden.
+    }
   }
 
   private withDefaults(plan: PricePlan): PricePlan {

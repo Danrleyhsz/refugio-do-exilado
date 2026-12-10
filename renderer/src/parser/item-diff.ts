@@ -48,8 +48,12 @@ function numbersOf(text: string): number[] {
   return [...text.matchAll(NUM_RE)].map((m) => parseFloat(m[0]));
 }
 
-function templateOf(text: string): string {
+export function modTemplate(text: string): string {
   return text.toLowerCase().replace(NUM_RE, '#');
+}
+
+function templateOf(text: string): string {
+  return modTemplate(text);
 }
 
 interface FlatLine {
@@ -66,6 +70,10 @@ function modLines(item: ParsedItem): FlatLine[] {
     }
   }
   return out;
+}
+
+export function flatModLines(item: ParsedItem): FlatLine[] {
+  return modLines(item);
 }
 
 export function diffItems(a: ParsedItem, b: ParsedItem): ItemDiff {
