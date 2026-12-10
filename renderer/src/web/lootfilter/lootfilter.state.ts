@@ -22,7 +22,7 @@ import { LootfilterIconsService } from './lootfilter-icons.service';
 import { FilterGroup, buildGroups, groupLabelKey } from './lootfilter-groups';
 import { LogWatcherService } from '../background/log-watcher.service';
 import { actStarts, currentStageIndex } from '../builds/follow/follow-stage';
-import { buildBlocksText } from './build-blocks';
+import { buildBlocksText, loadBaseCodes } from './build-blocks';
 import { tierId, tierName } from './lootfilter-text';
 
 export const CHANGES = 'changes';
@@ -447,7 +447,7 @@ export class LootfilterState {
       const idx = currentStageIndex(build.stages, this.log.level(), actStarts(this.data.areas()));
       const stage = build.stages[idx];
       if (!stage) return this.say(this.i18n.t('lf.buildBlocks.noBuild'));
-      const text = buildBlocksText(stage);
+      const text = buildBlocksText(stage, await loadBaseCodes());
       if (!text) return this.say(this.i18n.t('lf.buildBlocks.empty'));
       const res = await this.api.buildBlocks(text);
       if (isError(res)) return this.fail(res);

@@ -94,7 +94,7 @@ same([cleanedStage().level, cleanedStage().levelFrom], [22, 'title'], 'build ant
 same([cleanedStage({ userLevel: 40 }).level, cleanedStage({ userLevel: 40 }).userLevel], [1, 40], 'nível digitado pelo usuário não é tocado');
 
 // --- unnamed planner rares: category label derived from the metadata base path ---
-const { basePathLabel } = await import('../renderer/src/web/builds/follow/base-path.ts');
+const { basePathLabel, baseCodeOf, resolveBaseName } = await import('../renderer/src/web/builds/follow/base-path.ts');
 same(basePathLabel('Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow7'), 'Bow', 'arco sem nome vira Bow');
 same(basePathLabel('Metadata/Items/Armours/BodyArmours/FourBodyDexInt6Endgame'), 'Body Armour (Dex/Int)', 'peitoral com atributos do código');
 same(basePathLabel('Metadata/Items/Armours/Helmets/FourHelmetDex7Endgame'), 'Helmet (Dex)', 'elmo de dex');
@@ -103,6 +103,9 @@ same(basePathLabel('Metadata/Items/Armours/Gloves/FourGlovesStrInt1'), 'Gloves (
 same(basePathLabel('Metadata/Items/Flasks/FourCharm6', 'charm1'), 'Charm', 'charm rotulado pelo slot, não pela pasta');
 same(basePathLabel(''), '', 'sem caminho, sem rótulo');
 same(basePathLabel(undefined), '', 'caminho ausente, sem rótulo');
+same(baseCodeOf('Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow7'), 'FourBow7', 'código é o último segmento');
+same(resolveBaseName('Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow7', { FourBow7: 'Cultist Bow' }), 'Cultist Bow', 'nome real resolve pelo mapa');
+same(resolveBaseName('Metadata/Items/Weapons/TwoHandWeapons/Bows/FourBow7', {}), '', 'código fora do mapa não inventa nome');
 
 const withBasePath = followStore.cleanBuild({
   format: 1, id: 'test2', name: 'x', className: 'Ranger', ascendancy: '',

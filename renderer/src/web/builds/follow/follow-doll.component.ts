@@ -129,7 +129,7 @@ export class FollowDollComponent {
         slot: item.slot,
         area: AREA[item.slot] ?? '',
         label: labelOf(kind),
-        icon: this.art.itemIcon(item.name, item.base),
+        icon: this.art.itemIcon(item.name, this.tips.baseName(item)),
         fallback: this.fallbackIcon(item, kind),
         item,
         rarity: shown,

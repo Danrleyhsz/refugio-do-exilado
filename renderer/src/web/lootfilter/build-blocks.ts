@@ -1,4 +1,5 @@
 import type { FollowStage } from '../../../../ipc/models';
+import { resolveBaseName } from '../builds/follow/base-path';
 
 // Generated loot-filter blocks for the followed build's stage: the planned items'
 // bases (uniques first) highlighted green at the top of the filter, so build gear
@@ -10,11 +11,19 @@ export const BUILD_BLOCKS_END = '# === fim Refugio build ===';
 
 const RARITY_LINES: Record<string, string> = { unique: 'Unique', rare: 'Rare', magic: 'Magic', normal: 'Normal' };
 
-export function buildBlocksText(stage: FollowStage): string {
+let codesCache: Promise<Record<string, string>> | null = null;
+export function loadBaseCodes(): Promise<Record<string, string>> {
+  codesCache ??= fetch('data/base-codes.json')
+    .then((r) => r.json())
+    .catch(() => ({}));
+  return codesCache;
+}
+
+export function buildBlocksText(stage: FollowStage, codes: Readonly<Record<string, string>> = {}): string {
   const seen = new Set<string>();
   const rows: { unique: boolean; lines: string[] }[] = [];
   for (const it of stage.items ?? []) {
-    const base = (it.base ?? '').trim().replace(/"/g, '');
+    const base = (it.base || resolveBaseName(it.basePath, codes)).trim().replace(/"/g, '');
     if (!base) continue;
     const rarity = RARITY_LINES[String(it.rarity ?? '').toLowerCase()] ?? '';
     const key = `${rarity}|${base.toLowerCase()}`;

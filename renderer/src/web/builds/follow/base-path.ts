@@ -46,6 +46,17 @@ function camelWords(segment: string): string {
     .trim();
 }
 
+export function baseCodeOf(path: string | null | undefined): string {
+  if (!path) return '';
+  const segs = path.split('/').filter(Boolean);
+  return segs[segs.length - 1] ?? '';
+}
+
+export function resolveBaseName(path: string | null | undefined, codes: Readonly<Record<string, string>>): string {
+  const code = baseCodeOf(path);
+  return code ? codes[code] ?? '' : '';
+}
+
 export function basePathLabel(path: string | null | undefined, slot = ''): string {
   if (!path) return '';
   // Charms and flasks share the planner's Flasks folder; the slot tells them apart.
