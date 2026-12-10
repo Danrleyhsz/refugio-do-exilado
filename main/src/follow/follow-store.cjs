@@ -3,7 +3,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
-const { FOLLOW_FORMAT, treeSets } = require('./follow-model.cjs');
+const { FOLLOW_FORMAT, levelHints, treeSets } = require('./follow-model.cjs');
 
 const BUILDS_KEPT = 5;
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -77,11 +77,23 @@ function cleanItem(i) {
 
 function cleanStage(s) {
   if (!isObj(s)) return null;
+  let stageLevel = level(s.level);
+  let levelFrom = LEVEL_FROM.has(s.levelFrom) ? s.levelFrom : null;
+  // Repair builds imported before the Maxroll fix: sub-steps pinned to the profile
+  // minimum (level 1, from source) whose titles carry a higher starting level.
+  // A level the user typed (userLevel) always wins and is never touched.
+  if (levelFrom === 'source' && level(s.userLevel) == null) {
+    const hint = levelHints(s.title).level;
+    if (hint != null && (stageLevel == null || hint > stageLevel)) {
+      stageLevel = hint;
+      levelFrom = 'title';
+    }
+  }
   return {
     id: str(s.id),
     title: str(s.title),
-    level: level(s.level),
-    levelFrom: LEVEL_FROM.has(s.levelFrom) ? s.levelFrom : null,
+    level: stageLevel,
+    levelFrom,
     act: int(s.act),
     userLevel: level(s.userLevel),
     skipped: s.skipped === true,

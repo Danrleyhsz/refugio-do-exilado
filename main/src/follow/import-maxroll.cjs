@@ -146,14 +146,20 @@ function stagesOfProfile(profile, index, items) {
   const name = String(profile?.name || '');
   return pairs.map((p, i) => {
     // The profile's level starts its first sub-step; the others use the equipment or skill step level.
-    const level =
+    const sourceLevel =
       i === 0
         ? (minLevel(profile) ?? minLevel(p.itemSet) ?? minLevel(p.skills))
         : (minLevel(p.itemSet) ?? minLevel(p.skills));
     const sub = pairs.length > 1 ? p.title : '';
+    const title = sub && name ? `${name}: ${sub}` : name || sub;
+    // Variant titles carry the real ranges ("Campaign: 22-35", "35+"); the profile metadata
+    // minLevel is 1 for the whole Leveling profile, so it would pin every sub-step to level 1.
+    // A higher title level wins; makeStage then derives the level from the title itself.
+    const hint = model.levelHints(title).level;
+    const level = hint != null && hint > (sourceLevel ?? 0) ? null : sourceLevel;
     return model.makeStage({
       id: `${index + 1}.${i + 1}`,
-      title: sub && name ? `${name}: ${sub}` : name || sub,
+      title,
       level,
       groups: groupsOf(p.skills),
       tree: treeOf(p.spec),

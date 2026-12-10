@@ -13,6 +13,8 @@ const require = createRequire(import.meta.url);
 const model = require('../main/src/follow/follow-model.cjs');
 const pobFollow = require('../main/src/follow/pob-follow.cjs');
 const pobData = require('../main/src/pob/pob-build-data.cjs');
+const maxrollImport = require('../main/src/follow/import-maxroll.cjs');
+const followStore = require('../main/src/follow/follow-store.cjs');
 
 const root = path.resolve(import.meta.dirname, '..');
 const fixtures = path.join(root, 'scripts', 'fixtures', 'follow');
@@ -58,6 +60,38 @@ same([s2.level, s2.levelFrom], [68, 'source'], 'nível da fonte ganha do título
 ok(model.makeStage({ title: 'x', level: 0 }).level === null, 'nível 0 é ignorado');
 const empty = model.makeBuild({ stages: [model.makeStage({ title: 'nada' })] });
 same(empty.stages.length, 0, 'etapa sem conteúdo some da build');
+
+// --- Maxroll: faixa no título da variante vence o minLevel do perfil ---
+const step = (name, gemId) => ({ name, skills: [{ gems: [{ id: gemId }] }] });
+const planner = {
+  name: 'Poisonburst Arrow Pathfinder',
+  data: {
+    profiles: [{
+      name: '', ascendancy: 'Ranger1', buildMetadata: { minLevel: 1 },
+      skills: { steps: [step('Campaign: Level 1-22', 'LightningArrow'), step('Campaign: 22-35', 'PoisonburstArrow'), step('Campaign: 35+', 'PoisonburstArrow')] },
+    }],
+    items: {},
+  },
+};
+const mb = maxrollImport.buildFromMaxrollPlanner(planner, { id: 'test-maxroll', importedAt: 1 });
+same(mb.stages.map((s) => [s.title, s.level, s.levelFrom]), [
+  ['Campaign: Level 1-22', 1, 'source'],
+  ['Campaign: 22-35', 22, 'title'],
+  ['Campaign: 35+', 35, 'title'],
+], 'Maxroll: etapas da campanha nos níveis 1/22/35 pelo título');
+
+// --- build já importada: reparo no carregamento, sem tocar nível do usuário ---
+const rawStage = (extra = {}) => ({
+  id: '1', title: 'Campaign: 22-35', level: 1, levelFrom: 'source', act: null, userLevel: null, skipped: false,
+  groups: [{ label: '', enabled: true, gems: [{ name: 'Poisonburst Arrow', support: false, level: 20, gameId: '' }] }],
+  tree: null, items: [], notes: '', ...extra,
+});
+const cleanedStage = (extra = {}) => followStore.cleanBuild({
+  format: 1, id: 'test1', name: 'x', className: 'Ranger', ascendancy: '',
+  source: { kind: 'maxroll', url: '' }, importedAt: 1, notes: '', stages: [rawStage(extra)], pob: null,
+}).stages[0];
+same([cleanedStage().level, cleanedStage().levelFrom], [22, 'title'], 'build antiga: nível reparado pelo título ao carregar');
+same([cleanedStage({ userLevel: 40 }).level, cleanedStage({ userLevel: 40 }).userLevel], [1, 40], 'nível digitado pelo usuário não é tocado');
 
 // --- PoB items and notes ---
 const item = pobData.parseItem(`Rarity: RARE
