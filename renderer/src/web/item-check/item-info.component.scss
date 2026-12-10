@@ -1,0 +1,35 @@
+:host {
+  display: block;
+  padding: 4px;
+  user-select: none;
+  --r0: #e9f7f4;
+  --r1: #6fe08a;
+  --r2: #2dd4bf;
+  --r3: #ff5a48;
+  --r4: #f26bff;
+}
+
+.ov-corner-crystal {
+  position: fixed;
+  top: 4px;
+  right: 6px;
+  width: 18px;
+  height: 18px;
+  object-fit: contain;
+  opacity: 0.85;
+  pointer-events: none;
+  z-index: 5;
+}
+
+.lang-err {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 14px;
+  font-size: var(--fs-sm);
+  color: #d7f0ea;
+}
+
+.lang-err b {
+  color: #fb7185;
+}

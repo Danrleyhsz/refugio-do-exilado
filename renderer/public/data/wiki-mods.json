@@ -1,0 +1,488 @@
+[
+ {
+  "id": "Wands",
+  "group": "Armas de uma mao",
+  "en": "Wands",
+  "pt": "Varinhas"
+ },
+ {
+  "id": "Sceptres",
+  "group": "Armas de uma mao",
+  "en": "Sceptres",
+  "pt": "Cetros"
+ },
+ {
+  "id": "Spears",
+  "group": "Armas de uma mao",
+  "en": "Spears",
+  "pt": "Lanças"
+ },
+ {
+  "id": "One_Hand_Maces",
+  "group": "Armas de uma mao",
+  "en": "One Hand Maces",
+  "pt": "Maças de Uma Mão"
+ },
+ {
+  "id": "One_Hand_Swords",
+  "group": "Armas de uma mao",
+  "en": "One Hand Swords",
+  "pt": "Espadas de Uma Mão"
+ },
+ {
+  "id": "One_Hand_Axes",
+  "group": "Armas de uma mao",
+  "en": "One Hand Axes",
+  "pt": "Machados de Uma Mão"
+ },
+ {
+  "id": "Flails",
+  "group": "Armas de uma mao",
+  "en": "Flails",
+  "pt": "Manguais"
+ },
+ {
+  "id": "Daggers",
+  "group": "Armas de uma mao",
+  "en": "Daggers",
+  "pt": "Adagas"
+ },
+ {
+  "id": "Claws",
+  "group": "Armas de uma mao",
+  "en": "Claws",
+  "pt": "Garras"
+ },
+ {
+  "id": "Bows",
+  "group": "Armas de duas maos",
+  "en": "Bows",
+  "pt": "Arcos"
+ },
+ {
+  "id": "Crossbows",
+  "group": "Armas de duas maos",
+  "en": "Crossbows",
+  "pt": "Bestas"
+ },
+ {
+  "id": "Staves",
+  "group": "Armas de duas maos",
+  "en": "Staves",
+  "pt": "Cajados"
+ },
+ {
+  "id": "Quarterstaves",
+  "group": "Armas de duas maos",
+  "en": "Quarterstaves",
+  "pt": "Bastões"
+ },
+ {
+  "id": "Two_Hand_Maces",
+  "group": "Armas de duas maos",
+  "en": "Two Hand Maces",
+  "pt": "Maças de Duas Mãos"
+ },
+ {
+  "id": "Two_Hand_Swords",
+  "group": "Armas de duas maos",
+  "en": "Two Hand Swords",
+  "pt": "Espadas de Duas Mãos"
+ },
+ {
+  "id": "Two_Hand_Axes",
+  "group": "Armas de duas maos",
+  "en": "Two Hand Axes",
+  "pt": "Machados de Duas Mãos"
+ },
+ {
+  "id": "Talismans",
+  "group": "Armas de duas maos",
+  "en": "Talismans",
+  "pt": "Talismãs"
+ },
+ {
+  "id": "Traps",
+  "group": "Armas de duas maos",
+  "en": "Traps",
+  "pt": "Armadilhas"
+ },
+ {
+  "id": "Quivers",
+  "group": "Mao secundaria",
+  "en": "Quivers",
+  "pt": "Aljavas"
+ },
+ {
+  "id": "Foci",
+  "group": "Mao secundaria",
+  "en": "Foci",
+  "pt": "Focos"
+ },
+ {
+  "id": "Bucklers",
+  "group": "Mao secundaria",
+  "en": "Bucklers",
+  "pt": "Broquéis"
+ },
+ {
+  "id": "Shields_str",
+  "group": "Mao secundaria",
+  "en": "Shields (Str)",
+  "pt": "Escudos (For)"
+ },
+ {
+  "id": "Shields_str_dex",
+  "group": "Mao secundaria",
+  "en": "Shields (Str/Dex)",
+  "pt": "Escudos (For/Des)"
+ },
+ {
+  "id": "Shields_str_int",
+  "group": "Mao secundaria",
+  "en": "Shields (Str/Int)",
+  "pt": "Escudos (For/Int)"
+ },
+ {
+  "id": "Amulets",
+  "group": "Acessorios",
+  "en": "Amulets",
+  "pt": "Amuletos"
+ },
+ {
+  "id": "Rings",
+  "group": "Acessorios",
+  "en": "Rings",
+  "pt": "Anéis"
+ },
+ {
+  "id": "Belts",
+  "group": "Acessorios",
+  "en": "Belts",
+  "pt": "Cintos"
+ },
+ {
+  "id": "Helmets_str",
+  "group": "Elmos",
+  "en": "Helmets (Str)",
+  "pt": "Elmos (For)"
+ },
+ {
+  "id": "Helmets_dex",
+  "group": "Elmos",
+  "en": "Helmets (Dex)",
+  "pt": "Elmos (Des)"
+ },
+ {
+  "id": "Helmets_int",
+  "group": "Elmos",
+  "en": "Helmets (Int)",
+  "pt": "Elmos (Int)"
+ },
+ {
+  "id": "Helmets_str_dex",
+  "group": "Elmos",
+  "en": "Helmets (Str/Dex)",
+  "pt": "Elmos (For/Des)"
+ },
+ {
+  "id": "Helmets_str_int",
+  "group": "Elmos",
+  "en": "Helmets (Str/Int)",
+  "pt": "Elmos (For/Int)"
+ },
+ {
+  "id": "Helmets_dex_int",
+  "group": "Elmos",
+  "en": "Helmets (Dex/Int)",
+  "pt": "Elmos (Des/Int)"
+ },
+ {
+  "id": "Body_Armours_str",
+  "group": "Peitorais",
+  "en": "Body Armours (Str)",
+  "pt": "Peitorais (For)"
+ },
+ {
+  "id": "Body_Armours_dex",
+  "group": "Peitorais",
+  "en": "Body Armours (Dex)",
+  "pt": "Peitorais (Des)"
+ },
+ {
+  "id": "Body_Armours_int",
+  "group": "Peitorais",
+  "en": "Body Armours (Int)",
+  "pt": "Peitorais (Int)"
+ },
+ {
+  "id": "Body_Armours_str_dex",
+  "group": "Peitorais",
+  "en": "Body Armours (Str/Dex)",
+  "pt": "Peitorais (For/Des)"
+ },
+ {
+  "id": "Body_Armours_str_int",
+  "group": "Peitorais",
+  "en": "Body Armours (Str/Int)",
+  "pt": "Peitorais (For/Int)"
+ },
+ {
+  "id": "Body_Armours_dex_int",
+  "group": "Peitorais",
+  "en": "Body Armours (Dex/Int)",
+  "pt": "Peitorais (Des/Int)"
+ },
+ {
+  "id": "Body_Armours_str_dex_int",
+  "group": "Peitorais",
+  "en": "Body Armours (Str/Dex/Int)",
+  "pt": "Peitorais (For/Des/Int)"
+ },
+ {
+  "id": "Gloves_str",
+  "group": "Luvas",
+  "en": "Gloves (Str)",
+  "pt": "Luvas (For)"
+ },
+ {
+  "id": "Gloves_dex",
+  "group": "Luvas",
+  "en": "Gloves (Dex)",
+  "pt": "Luvas (Des)"
+ },
+ {
+  "id": "Gloves_int",
+  "group": "Luvas",
+  "en": "Gloves (Int)",
+  "pt": "Luvas (Int)"
+ },
+ {
+  "id": "Gloves_str_dex",
+  "group": "Luvas",
+  "en": "Gloves (Str/Dex)",
+  "pt": "Luvas (For/Des)"
+ },
+ {
+  "id": "Gloves_str_int",
+  "group": "Luvas",
+  "en": "Gloves (Str/Int)",
+  "pt": "Luvas (For/Int)"
+ },
+ {
+  "id": "Gloves_dex_int",
+  "group": "Luvas",
+  "en": "Gloves (Dex/Int)",
+  "pt": "Luvas (Des/Int)"
+ },
+ {
+  "id": "Boots_str",
+  "group": "Botas",
+  "en": "Boots (Str)",
+  "pt": "Botas (For)"
+ },
+ {
+  "id": "Boots_dex",
+  "group": "Botas",
+  "en": "Boots (Dex)",
+  "pt": "Botas (Des)"
+ },
+ {
+  "id": "Boots_int",
+  "group": "Botas",
+  "en": "Boots (Int)",
+  "pt": "Botas (Int)"
+ },
+ {
+  "id": "Boots_str_dex",
+  "group": "Botas",
+  "en": "Boots (Str/Dex)",
+  "pt": "Botas (For/Des)"
+ },
+ {
+  "id": "Boots_str_int",
+  "group": "Botas",
+  "en": "Boots (Str/Int)",
+  "pt": "Botas (For/Int)"
+ },
+ {
+  "id": "Boots_dex_int",
+  "group": "Botas",
+  "en": "Boots (Dex/Int)",
+  "pt": "Botas (Des/Int)"
+ },
+ {
+  "id": "Ruby",
+  "group": "Joias",
+  "en": "Ruby",
+  "pt": "Rubi"
+ },
+ {
+  "id": "Emerald",
+  "group": "Joias",
+  "en": "Emerald",
+  "pt": "Esmeralda"
+ },
+ {
+  "id": "Sapphire",
+  "group": "Joias",
+  "en": "Sapphire",
+  "pt": "Safira"
+ },
+ {
+  "id": "Diamond",
+  "group": "Joias",
+  "en": "Diamond",
+  "pt": "Diamante"
+ },
+ {
+  "id": "Time-Lost_Ruby",
+  "group": "Joias",
+  "en": "Time-Lost Ruby",
+  "pt": "Rubi Perdido no Tempo"
+ },
+ {
+  "id": "Time-Lost_Emerald",
+  "group": "Joias",
+  "en": "Time-Lost Emerald",
+  "pt": "Esmeralda Perdida no Tempo"
+ },
+ {
+  "id": "Time-Lost_Sapphire",
+  "group": "Joias",
+  "en": "Time-Lost Sapphire",
+  "pt": "Safira Perdida no Tempo"
+ },
+ {
+  "id": "Time-Lost_Diamond",
+  "group": "Joias",
+  "en": "Time-Lost Diamond",
+  "pt": "Diamante Perdido no Tempo"
+ },
+ {
+  "id": "Life_Flasks",
+  "group": "Frascos e patuas",
+  "en": "Life Flasks",
+  "pt": "Frascos de Vida"
+ },
+ {
+  "id": "Mana_Flasks",
+  "group": "Frascos e patuas",
+  "en": "Mana Flasks",
+  "pt": "Frascos de Mana"
+ },
+ {
+  "id": "Charms",
+  "group": "Frascos e patuas",
+  "en": "Charms",
+  "pt": "Patuás"
+ },
+ {
+  "id": "Waystones_low_tier",
+  "group": "Waystones",
+  "en": "Waystones (Tier 1-5)",
+  "pt": "Pedras-guia (Nivel 1-5)"
+ },
+ {
+  "id": "Waystones_mid_tier",
+  "group": "Waystones",
+  "en": "Waystones (Tier 6-10)",
+  "pt": "Pedras-guia (Nivel 6-10)"
+ },
+ {
+  "id": "Waystones_top_tier",
+  "group": "Waystones",
+  "en": "Waystones (Tier 11+)",
+  "pt": "Pedras-guia (Nivel 11+)"
+ },
+ {
+  "id": "Breach_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Expedition_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Delirium_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Ritual_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Irradiated_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Overseer_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Abyss_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Temple_Tablet",
+  "group": "Tabuas",
+  "en": "Tablet",
+  "pt": "Tábua"
+ },
+ {
+  "id": "Urn_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ },
+ {
+  "id": "Amphora_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ },
+ {
+  "id": "Vase_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ },
+ {
+  "id": "Seal_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ },
+ {
+  "id": "Coffer_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ },
+ {
+  "id": "Tapestry_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ },
+ {
+  "id": "Incense_Relic",
+  "group": "Reliquias",
+  "en": "Relics",
+  "pt": "Relíquias"
+ }
+]

@@ -1,0 +1,53 @@
+REFÚGIO DO EXILADO – CRÉDITOS
+============================
+
+Este app é a junção de dois projetos, usados com a permissão dos autores
+(copiar, baixar, editar, atualizar e usar livremente, dando os créditos
+devidos — como pedido por eles):
+
+1) GUIA DO EXILADO — base principal do app
+   Autor: zahduk
+   https://github.com/zahduk/guia-do-exilado (v0.8.2)
+   Licença: MIT (arquivo LICENSE desta pasta). Licenças de terceiros em NOTICE.md.
+   O que veio dele: campanha passo a passo, HUD e layouts das áreas, Minha
+   build (Alt+B), price check (Ctrl+D) com busca ao vivo, comparar item e
+   Upgrader com o PoB2, regex (F6), filtro de itens com aparência por tier,
+   preços no baú (F7), árvore da build (Alt+T), gemas e runas, unções,
+   simulador de craft, guias, economia, ferramentas e configurações.
+
+2) CHACAL WIKI — aba Wiki/Mods/Bases e dados de busca
+   Autor: Chacal (ChacalCoach)
+   https://github.com/ChacalCoach/Chacal-Wiki (v0.9.12)
+   O que veio dele (dados em renderer/public/data/wiki-*):
+   - índice de busca do PoE2DB com 6.985 verbetes (wiki-index.json);
+   - mods por tipo de item com tiers (wiki-mods/*.json, 81 arquivos);
+   - bases de armadura separadas por defesa AR/EV/ES e misturas, em ordem
+     de nível (wiki-bases.json + wiki-baselevels.json).
+   O código-fonte original do Chacal Wiki está preservado na pasta
+   _upstream/Chacal-Wiki, para referência e futuras integrações (scraping
+   ao vivo do PoE2DB, mods do item sob o mouse, mercado embutido).
+
+FONTES DOS DADOS / INFORMAÇÕES
+------------------------------
+- PoE2DB (https://poe2db.tw): conteúdo da wiki em CC BY-NC-SA 3.0, salvo
+  indicação do site. https://creativecommons.org/licenses/by-nc-sa/3.0/
+- poe.ninja (https://poe.ninja): preços médios de economia.
+- Trade oficial do Path of Exile 2 (pathofexile.com/trade2): anúncios.
+- Tabela de bases de armadura: Exiled Exchange 2 (fork do Awakened PoE
+  Trade, MIT, Copyright (c) 2020 Alexander Drozdov) — ver LICENCA-MIT-EE2.txt.
+- Ícones do YouTube, Twitch e xícara: Font Awesome Free 6.7.2 by
+  @fontawesome — https://fontawesome.com/license/free (CC BY 4.0),
+  Copyright 2024 Fonticons, Inc.
+- Fontes: Cinzel e Fontin.
+Arte do cristal espectral (logo-sem-texto.png): imagem original do projeto
+Refúgio do Exilado, usada como ícone, brasão e tela de abertura.
+
+TERCEIROS (do Guia do Exilado — texto completo em NOTICE.md)
+------------------------------------------------------------
+Exile-UI (MIT, Lailloken) · Exiled Exchange 2 (MIT, Alexander Drozdov) ·
+poe.re · ExileLens (MIT) · Path of Building Community PoE2 (MIT, David Gowor).
+Bibliotecas (MIT): Electron, koffi, Angular, node-html-parser e parse5.
+Biblioteca entities: BSD 2-Clause.
+
+Path of Exile 2 e suas imagens são da Grinding Gear Games.
+Este app não é oficial nem tem ligação com a Grinding Gear Games.

@@ -1,0 +1,2 @@
+scripts/fixtures/lootfilter-sample.filter text eol=lf
+scripts/fixtures/**/pob-zahduk.xml text eol=lf

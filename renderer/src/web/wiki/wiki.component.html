@@ -1,0 +1,513 @@
+<div class="page">
+  <header class="head">
+    <div>
+      <h1>{{ 'wiki.title' | t }}</h1>
+      <p class="sub">{{ 'wiki.subtitle' | t }}</p>
+    </div>
+    <nav class="tabs">
+      <button type="button" [class.on]="tab() === 'wiki'" (click)="setTab('wiki')">{{ 'wiki.tab.wiki' | t }}</button>
+      <button type="button" [class.on]="tab() === 'mods'" (click)="setTab('mods')">{{ 'wiki.tab.mods' | t }}</button>
+      <button type="button" [class.on]="tab() === 'bases'" (click)="setTab('bases')">{{ 'wiki.tab.bases' | t }}</button>
+      <button type="button" [class.on]="tab() === 'market'" (click)="setTab('market')">{{ 'wiki.tab.market' | t }}</button>
+    </nav>
+  </header>
+
+  @if (loading()) {
+    <p class="muted-note">{{ 'wiki.loading' | t }}</p>
+  } @else if (error()) {
+    <p class="muted-note">{{ error() }}</p>
+  }
+
+  @if (tab() === 'wiki' && pageEntry(); as entry) {
+    <section class="page-view">
+      <div class="page-head">
+        <button type="button" class="btn small" (click)="goBackPage()">← {{ 'wiki.back' | t }}</button>
+        <div class="page-title">
+          @if (iconFor(pageData()?.icon); as ic) {
+            <img class="page-icon" [src]="ic" alt="" />
+          }
+          <div>
+            <h2>{{ entryName(entry) }}</h2>
+            <span class="muted-note">{{ entry[3] }}@if (entryName(entry) !== entry[1]) { · {{ entry[1] }} }</span>
+          </div>
+        </div>
+        <div class="page-actions">
+          <button type="button" class="btn small" (click)="openEntry(entry, true)" [disabled]="pageLoading()">{{ 'wiki.refreshPage' | t }}</button>
+          <button type="button" class="btn small" (click)="openUrl('https://poe2db.tw/' + lang() + '/' + entry[0])">{{ 'wiki.openSite' | t }}</button>
+        </div>
+      </div>
+
+      @if (pageLoading()) {
+        <p class="muted-note">{{ 'wiki.loadingPage' | t }}</p>
+      } @else if (pageError()) {
+        <p class="muted-note">{{ pageError() }}</p>
+        <p>
+          <button type="button" class="btn small" (click)="openEntry(entry, true)">{{ 'wiki.refreshPage' | t }}</button>
+          <button type="button" class="btn small" (click)="openUrl('https://poe2db.tw/' + lang() + '/' + entry[0])">{{ 'wiki.openSite' | t }}</button>
+        </p>
+      } @else if (pageData(); as p) {
+        @if (p.source === 'old') {
+          <p class="notice">{{ 'wiki.savedOld' | t }}</p>
+        }
+        @if (!isEn() && !p.pt?.length && p.us?.length) {
+          <p class="notice">{{ 'wiki.noPt' | t }}</p>
+        }
+        <div class="card page-body">
+          @for (l of pageLines(); track $index) {
+            <p>
+              @for (part of lineParts(l); track $index) {
+                @if (part.value) {
+                  <button type="button" class="wiki-link" (click)="openByValue(part.value)">{{ part.text }}</button>
+                } @else {
+                  <span>{{ part.text }}</span>
+                }
+              }
+            </p>
+          }
+          @for (f of p.extra?.fields || []; track $index) {
+            <p>
+              <small class="muted-note">{{ f[0] }}:</small>
+              @for (part of lineParts(f[1]); track $index) {
+                @if (part.value) {
+                  <button type="button" class="wiki-link" (click)="openByValue(part.value)">{{ part.text }}</button>
+                } @else {
+                  <span>{{ part.text }}</span>
+                }
+              }
+            </p>
+          }
+          @if (p.cut) {
+            <p class="notice">{{ 'wiki.cut' | t }}</p>
+          }
+        </div>
+
+        @if (pageCards().length) {
+          <h3 class="section-h">{{ 'wiki.cardsTitle' | t }}</h3>
+          @if (cardGroups().length > 1) {
+            <div class="def-chips card-groups">
+              <button type="button" class="chip-btn" [class.on]="!cardGroupFilter()" (click)="cardGroupFilter.set('')">{{ 'wiki.allTypes' | t }}</button>
+              @for (g of cardGroups(); track g.group) {
+                <button type="button" class="chip-btn" [class.on]="cardGroupFilter() === g.group" (click)="cardGroupFilter.set(g.group)">
+                  {{ g.group || '—' }} ({{ g.n }})
+                </button>
+              }
+            </div>
+          }
+          <div class="cards-grid">
+            @for (c of visibleCards(); track $index) {
+              <div class="card mini-card">
+                @if (iconFor(c.icon); as ic) {
+                  <img class="card-icon" [src]="ic" alt="" />
+                }
+                <div>
+                  <strong>{{ cardName(c) }}</strong>
+                  @if (c.group) {
+                    <span class="chip">{{ c.group }}</span>
+                  }
+                  @for (l of cardLines(c); track $index) {
+                    <p>
+                      @for (part of lineParts(l); track $index) {
+                        @if (part.value) {
+                          <button type="button" class="wiki-link" (click)="openByValue(part.value)">{{ part.text }}</button>
+                        } @else {
+                          <span>{{ part.text }}</span>
+                        }
+                      }
+                    </p>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+        }
+
+        @if (similarEntries().length) {
+          <h3 class="section-h">{{ 'wiki.similarTitle' | t }}</h3>
+          <div class="def-chips">
+            @for (e2 of similarEntries(); track e2[0]) {
+              <button type="button" class="chip-btn" (click)="openByValue(e2[0])">{{ entryName(e2) }}</button>
+            }
+          </div>
+        }
+
+        @for (t of pageTables(); track $index) {
+          <h3 class="section-h">{{ plain(t.title || '') }}</h3>
+          <div class="card table-wrap">
+            <table>
+              @if (tableCols(t).length) {
+                <thead>
+                  <tr>
+                    @for (c of tableCols(t); track $index) {
+                      <th>{{ plain(c) }}</th>
+                    }
+                  </tr>
+                </thead>
+              }
+              <tbody>
+                @for (r of tableRows(t); track $index) {
+                  <tr>
+                    @for (c of r; track $index) {
+                      <td>{{ tableCell(c) }}</td>
+                    }
+                  </tr>
+                }
+              </tbody>
+            </table>
+            @if (t.cut) {
+              <p class="notice">{{ 'wiki.cut' | t }}</p>
+            }
+          </div>
+        }
+
+        @if (pageBoxes().length) {
+          <h3 class="section-h">{{ 'wiki.boxesTitle' | t }}</h3>
+          @for (b of pageBoxes(); track $index) {
+            <div class="card mini-card">
+              <div>
+                <strong>{{ plain((!isEn() && b.pt ? b.pt.title : b.title) || '') }}</strong>
+                @for (l of (!isEn() && b.pt ? b.pt.lines : b.lines) || []; track $index) {
+                  <p>
+                    @for (part of lineParts(l); track $index) {
+                      @if (part.value) {
+                        <button type="button" class="wiki-link" (click)="openByValue(part.value)">{{ part.text }}</button>
+                      } @else {
+                        <span>{{ part.text }}</span>
+                      }
+                    }
+                  </p>
+                }
+              </div>
+            </div>
+          }
+        }
+
+        @if (pageMonsters().length) {
+          <h3 class="section-h">{{ 'wiki.monstersTitle' | t }}</h3>
+          @for (m of pageMonsters(); track $index; let mi = $index) {
+            <div class="card page-body">
+              <strong>{{ m.name }}</strong>
+              @if (m.traits?.length) {
+                <p>
+                  @for (tr of m.traits; track $index) {
+                    <span class="chip trait-chip">
+                      @if (iconFor(tr.icon); as ic) {
+                        <img class="trait-icon" [src]="ic" alt="" />
+                      }
+                      {{ tr.t }}@if (tr.s) { · {{ tr.s }} }
+                    </span>
+                  }
+                </p>
+              }
+              @for (l of m.lines || []; track $index) {
+                <p>{{ plain(l) }}</p>
+              }
+              @for (f of m.fields || []; track $index) {
+                <p><small class="muted-note">{{ f[0] }}:</small> {{ plain(f[1]) }}</p>
+              }
+              @if (m.stats?.length) {
+                <p>
+                  @for (s of m.stats; track $index) {
+                    <span class="chip">{{ s.name }}: {{ s.v || (s.res || []).join(', ') || s.tip || '' }}</span>
+                  }
+                </p>
+              }
+              @if (m.id) {
+                <div class="monster-level">
+                  <label>
+                    {{ 'wiki.monsterLevel' | t }}
+                    <select
+                      [ngModel]="monsterLevel(mi)"
+                      (ngModelChange)="setMonsterLevel(mi, m, $event)"
+                      [disabled]="monsterLevelBusy()[mi]"
+                    >
+                      @for (n of levelOptions; track n) {
+                        <option [value]="n">{{ n }}</option>
+                      }
+                    </select>
+                  </label>
+                  @if (monsterLevelBusy()[mi]) {
+                    <span class="muted-note">{{ 'wiki.loadingPage' | t }}</span>
+                  }
+                </div>
+                @if (monsterLevelData()[mi]; as ml) {
+                  @if (ml.stats?.length) {
+                    <p>
+                      @for (s of ml.stats; track $index) {
+                        <span class="chip">{{ s.name }}: {{ s.v || (s.res || []).join(', ') || s.tip || '' }}</span>
+                      }
+                    </p>
+                  }
+                  @if (ml.skills?.length) {
+                    <h4 class="section-h-sm">{{ 'wiki.monsterSkills' | t }}</h4>
+                    @for (sk of ml.skills; track $index) {
+                      <p><strong>{{ plain(sk.name || sk.code || '') }}</strong></p>
+                      @for (l of sk.lines || []; track $index) {
+                        <p>{{ plain(l) }}</p>
+                      }
+                    }
+                  }
+                }
+              }
+            </div>
+          }
+        }
+      }
+    </section>
+  } @else if (tab() === 'wiki') {
+    <section class="toolbar card">
+      <input
+        class="grow"
+        type="search"
+        [placeholder]="'wiki.searchPh' | t"
+        [ngModel]="query()"
+        (ngModelChange)="query.set($event)"
+      />
+      <select [ngModel]="typeFilter()" (ngModelChange)="typeFilter.set($event)" [attr.aria-label]="'wiki.allTypes' | t">
+        <option value="">{{ 'wiki.allTypes' | t }}</option>
+        @for (t of allTypes(); track t) {
+          <option [value]="t">{{ t }}</option>
+        }
+      </select>
+      <button type="button" class="btn small" (click)="refreshData()" [disabled]="refreshingIndex()" [title]="'wiki.refreshData' | t">
+        {{ (refreshingIndex() ? 'wiki.refreshing' : 'wiki.refreshData') | t }}
+      </button>
+    </section>
+
+    @if (indexDateLabel()) {
+      <p class="count muted-note">{{ 'wiki.dataAt' | t: { d: indexDateLabel() } }}</p>
+    }
+
+    @if (query() || typeFilter()) {
+      <p class="count muted-note">
+        {{ 'wiki.results' | t: { n: results().length } }} · {{ 'wiki.openHint' | t }}
+      </p>
+    }
+
+    @if (!query() && !typeFilter()) {
+      <p class="muted-note">{{ 'wiki.hint' | t }}</p>
+    } @else if (!results().length) {
+      <p class="muted-note">{{ 'wiki.empty' | t }}</p>
+    }
+    <ul class="results">
+      @for (e of results(); track e[0]) {
+        <li>
+          <button type="button" class="result card" (click)="openEntry(e)">
+            <span class="r-name">{{ entryName(e) }}</span>
+            @if (entryName(e) !== e[1]) {
+              <span class="r-alt">{{ e[1] }}</span>
+            }
+            @if (e[3]) {
+              <span class="chip">{{ e[3] }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @if (tab() === 'mods') {
+    <section class="card item-box">
+      <p class="muted-note">{{ 'wiki.mods.itemHint' | t }}</p>
+      <textarea
+        rows="4"
+        [placeholder]="'wiki.mods.itemPh' | t"
+        [ngModel]="itemText()"
+        (ngModelChange)="itemText.set($event)"
+      ></textarea>
+      <div class="item-actions">
+        <button type="button" class="btn small primary" (click)="analyzeItem()" [disabled]="itemLoading() || !itemText().trim()">
+          {{ 'wiki.mods.analyze' | t }}
+        </button>
+        <button type="button" class="btn small" (click)="readClipboardItem()" [disabled]="itemLoading()">
+          {{ 'wiki.mods.readClip' | t }}
+        </button>
+      </div>
+      @if (itemError()) {
+        <p class="notice">{{ itemError() }}</p>
+      }
+      @if (itemMatch(); as m) {
+        <p class="item-found">
+          <strong>{{ m.item.name }}</strong>
+          <span class="muted-note">
+            {{ m.item.base }} · {{ m.item.cls }} · {{ 'wiki.mods.onItem' | t: { n: onItemKeys().size, total: m.found.length } }}
+          </span>
+        </p>
+        @if (itemNotFound().length) {
+          <p class="notice">{{ 'wiki.mods.notFound' | t }}: {{ itemNotFound().length }}</p>
+        }
+      }
+    </section>
+
+    <section class="toolbar card">
+      <select
+        class="grow"
+        [ngModel]="modId()"
+        (ngModelChange)="pickMod($event)"
+        [attr.aria-label]="'wiki.mods.pick' | t"
+      >
+        <option value="">{{ 'wiki.mods.pick' | t }}</option>
+        @for (g of modGroups(); track g[0]) {
+          <optgroup [label]="g[0]">
+            @for (c of g[1]; track c.id) {
+              <option [value]="c.id">{{ isEn() ? c.en : c.pt }}</option>
+            }
+          </optgroup>
+        }
+      </select>
+      <input
+        class="grow"
+        type="search"
+        [placeholder]="'wiki.mods.searchPh' | t"
+        [ngModel]="modQuery()"
+        (ngModelChange)="modQuery.set($event)"
+        [disabled]="!modId()"
+      />
+    </section>
+
+    @if (modId() && mods()) {
+      <section class="toolbar card level-row">
+        <label for="wiki-mods-level">{{ 'wiki.mods.levelOfItem' | t }}: {{ modsLevel() }}</label>
+        <input
+          id="wiki-mods-level"
+          type="range"
+          min="1"
+          max="100"
+          [ngModel]="modsLevel()"
+          (ngModelChange)="modsLevel.set($event)"
+        />
+      </section>
+    }
+
+    @if (modsLoading()) {
+      <p class="muted-note">{{ 'wiki.loading' | t }}</p>
+    } @else if (!modId()) {
+      <p class="muted-note">{{ 'wiki.mods.hint' | t }}</p>
+    } @else if (!visibleSections().length) {
+      <p class="muted-note">{{ 'wiki.empty' | t }}</p>
+    }
+    @for (section of visibleSections(); track section.key) {
+      <section class="mod-section">
+        <h2>{{ section.title }}</h2>
+        @for (group of section.groups; track $index) {
+          <div class="card mod-group" [class.has-item]="groupOnItem(section.key, group)">
+            <button
+              type="button"
+              class="mod-group-head"
+              (click)="toggleGroup(section.key, group.gi)"
+              [attr.aria-expanded]="isGroupOpen(section.key, group.gi)"
+            >
+              <span class="chev">{{ isGroupOpen(section.key, group.gi) ? '▾' : '▸' }}</span>
+              <span class="chip gen">{{ genKey(group.gen) | t }}</span>
+              <span class="group-best">{{ groupTitle(section.key, group) }}</span>
+              <span class="muted-note">{{ group.tiers.length }} tiers</span>
+              @if (groupOnItem(section.key, group)) {
+                <span class="chip gen">{{ 'wiki.mods.onItemShort' | t }}</span>
+              }
+            </button>
+            @for (tag of group.tags; track tag) {
+              <span class="chip">{{ tag }}</span>
+            }
+            @if (isGroupOpen(section.key, group.gi)) {
+              <ul class="tiers">
+                @for (tier of group.tiers; track $index) {
+                  <li
+                    [class.on-item]="onItemKeys().has(tierKey(section.key, group.gi, tier.ti ?? $index))"
+                    [class.best]="bestTierIdx(section.key, group) === (tier.ti ?? $index)"
+                    [class.dim]="tierDim(section.key, tier)"
+                  >
+                    <span class="t-level" [title]="'wiki.mods.level' | t">{{ tier.level }}</span>
+                    <span class="t-name">{{ tierNames(tier) }}</span>
+                    <span class="t-line">{{ tierLine(tier) }}</span>
+                    <span class="t-weight muted" [title]="'wiki.mods.weight' | t">{{ tier.weight }}</span>
+                  </li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </section>
+    }
+  }
+
+  @if (tab() === 'bases') {
+    <section class="toolbar card">
+      <input
+        class="grow"
+        type="search"
+        [placeholder]="'wiki.bases.searchPh' | t"
+        [ngModel]="baseQuery()"
+        (ngModelChange)="baseQuery.set($event)"
+      />
+      <select [ngModel]="defFilter()" (ngModelChange)="defFilter.set($event)" [attr.aria-label]="'wiki.bases.allDefs' | t">
+        <option value="">{{ 'wiki.bases.allDefs' | t }}</option>
+        @for (d of defOptions(); track d) {
+          <option [value]="d">{{ d.toUpperCase() }}</option>
+        }
+      </select>
+    </section>
+
+    <p class="count muted-note">{{ 'wiki.bases.hint' | t }}</p>
+    @for (g of baseGroups(); track g.def) {
+      <section class="mod-section">
+        <h2>{{ g.label }} <span class="muted-note">({{ g.items.length }})</span></h2>
+        <div class="card">
+          <ul class="tiers">
+            @for (b of g.items; track b.en) {
+              <li>
+                <span class="t-level" [title]="'wiki.bases.level' | t">{{ b.level ?? '—' }}</span>
+                <span class="t-name">{{ baseName(b) }}</span>
+                @if (baseName(b) !== b.en) {
+                  <span class="t-line muted">{{ b.en }}</span>
+                }
+                <span class="chip">{{ b.attr }}</span>
+              </li>
+            }
+          </ul>
+        </div>
+      </section>
+    }
+  }
+
+  @if (tab() === 'market') {
+    <div class="market-bar card">
+      <button type="button" class="btn small" (click)="marketDo('back')" [disabled]="!marketState()?.canBack">{{ 'wiki.market.back' | t }}</button>
+      <button type="button" class="btn small" (click)="marketDo('forward')" [disabled]="!marketState()?.canForward">{{ 'wiki.market.forward' | t }}</button>
+      <button type="button" class="btn small" (click)="marketDo('reload')">{{ 'wiki.market.reload' | t }}</button>
+      <button type="button" class="btn small" (click)="marketDo('home')">{{ 'wiki.market.home' | t }}</button>
+      <span class="market-spacer"></span>
+      @if (marketState()?.account) {
+        <span class="chip gen">{{ 'wiki.market.account' | t: { n: marketState()!.account } }}</span>
+      }
+      <button type="button" class="btn small" (click)="marketDo('zoom-out')" title="-">−</button>
+      <span class="muted-note">{{ ((marketState()?.zoom ?? 0.9) * 100).toFixed(0) }}%</span>
+      <button type="button" class="btn small" (click)="marketDo('zoom-in')" title="+">+</button>
+    </div>
+    <p class="muted-note">{{ 'wiki.market.note' | t }}</p>
+    <div id="wiki-market-host" class="market-host card"></div>
+  }
+
+  <footer class="credits card">
+    <h2>{{ 'wiki.credits.title' | t }}</h2>
+    <p>
+      {{ 'wiki.credits.body' | t }}
+    </p>
+    <ul class="credit-links">
+      <li>
+        <button type="button" class="link" (click)="openUrl('https://github.com/zahduk/guia-do-exilado')">
+          Guia do Exilado — zahduk (GitHub)
+        </button>
+      </li>
+      <li>
+        <button type="button" class="link" (click)="openUrl('https://github.com/ChacalCoach/Chacal-Wiki')">
+          Chacal Wiki — ChacalCoach (GitHub)
+        </button>
+      </li>
+      <li>
+        <button type="button" class="link" (click)="openUrl('https://poe2db.tw')">PoE2DB</button>
+      </li>
+      <li>
+        <button type="button" class="link" (click)="openUrl('https://poe.ninja/poe2')">poe.ninja</button>
+      </li>
+    </ul>
+  </footer>
+</div>

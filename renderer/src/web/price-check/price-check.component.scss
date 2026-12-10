@@ -1,0 +1,25 @@
+@use './shared';
+
+:host {
+  display: block;
+  padding: 4px;
+  user-select: none;
+}
+
+.card {
+  position: relative;
+  background: var(--overlay-bg);
+  border: 1px solid #22444b;
+  border-radius: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(204, 251, 241, 0.06);
+  color: var(--text);
+  font-family: var(--font-body);
+  font-size: 16px;
+  overflow: hidden;
+}
+
+.body {
+  max-height: calc(100vh - 30px);
+  overflow-y: auto;
+  padding: 6px 9px 7px;
+}

@@ -1,0 +1,22 @@
+CHACAL WIKI – CRÉDITOS
+
+Dados e textos: PoE2DB (https://poe2db.tw). Conteúdo da wiki em CC BY-NC-SA 3.0, salvo indicação do site.
+https://creativecommons.org/licenses/by-nc-sa/3.0/
+
+Ícones do YouTube, da Twitch e da xícara: Font Awesome Free 6.7.2 by @fontawesome - https://fontawesome.com
+Licença: https://fontawesome.com/license/free (ícones em CC BY 4.0). Copyright 2024 Fonticons, Inc.
+https://creativecommons.org/licenses/by/4.0/
+
+Fontes: Cinzel e Fontin.
+Path of Exile 2 e suas imagens são da Grinding Gear Games.
+Este app não é oficial nem tem ligação com a Grinding Gear Games.
+
+Preços médios: poe.ninja (https://poe.ninja), buscados quando você usa a aba Preço.
+Anúncios: trade oficial do Path of Exile 2 (pathofexile.com/trade2), buscados quando você usa a aba Preço.
+Ícones das moedas: Path of Exile 2, Grinding Gear Games (via poe2db.tw).
+
+Tabela de bases de armadura: Exiled Exchange 2, fork do Awakened PoE Trade (licença MIT, Copyright (c) 2020 Alexander Drozdov).
+A permissão completa está no arquivo LICENCA-MIT-EE2.txt desta pasta.
+
+Bibliotecas (licença MIT): Electron, koffi, node-html-parser e parse5. Biblioteca entities: licença BSD 2-Clause.
+As licenças do Electron e do Chromium estão nos arquivos LICENSE desta pasta.

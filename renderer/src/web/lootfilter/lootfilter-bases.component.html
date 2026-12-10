@@ -1,0 +1,65 @@
+<details class="bases-panel card">
+  <summary>
+    <span class="bases-title">{{ 'lf.bases.title' | t }}</span>
+    <span class="muted">{{ 'lf.bases.sub' | t }}</span>
+  </summary>
+
+  <div class="bases-tools">
+    <input
+      type="search"
+      [placeholder]="'lf.bases.search' | t"
+      [ngModel]="query()"
+      (ngModelChange)="query.set($event)"
+      [attr.aria-label]="'lf.bases.search' | t"
+    />
+    <div class="def-chips">
+      <button type="button" class="chip-btn" [class.on]="!defFilter()" (click)="defFilter.set('')">{{ 'wiki.bases.allDefs' | t }}</button>
+      @for (d of defOptions(); track d) {
+        <button type="button" class="chip-btn" [class.on]="defFilter() === d" (click)="defFilter.set(defFilter() === d ? '' : d)">{{ d.toUpperCase() }}</button>
+      }
+    </div>
+  </div>
+
+  <p class="muted count">{{ 'wiki.results' | t: { n: total() } }}</p>
+
+  @for (g of groups(); track g.def) {
+    <h3 class="def-title">{{ g.label }} <span class="muted">({{ g.items.length }})</span></h3>
+    <ul class="base-list">
+      @for (b of g.items; track b.en) {
+        <li>
+          <span class="b-level" [title]="'wiki.bases.level' | t">{{ b.level ?? '—' }}</span>
+          <span class="b-name">{{ baseName(b) }}</span>
+          <span class="chip">{{ b.attr }}</span>
+          @if (holderOf(b.en); as h) {
+            <button type="button" class="holder-chip" (click)="state.revealTier(h)" [title]="'lf.bases.inFilter' | t">{{ holderLabel(b.en) }}</button>
+            @if (state.moveOptions(h).length) {
+              <select
+                class="move-sel"
+                [ngModel]="''"
+                (ngModelChange)="moveBaseTo(b, $event)"
+                [attr.aria-label]="'lf.bases.moveTo' | t"
+                [title]="'lf.bases.moveTo' | t"
+              >
+                <option value="" disabled>{{ 'lf.bases.moveTo' | t }}…</option>
+                @for (o of state.moveOptions(h); track o.value) {
+                  <option [value]="o.value">{{ o.label }}</option>
+                }
+              </select>
+            }
+            <button type="button" class="copy-btn" (click)="removeBase(b)" [title]="'lf.bases.remove' | t">
+              <app-icon name="minus" [size]="14" />
+            </button>
+          } @else {
+            <span class="muted not-in">{{ 'lf.bases.notInFilter' | t }}</span>
+          }
+          <button type="button" class="copy-btn" (click)="copyBase(b)" [title]="'lf.bases.copy' | t">
+            <app-icon name="copy" [size]="14" />
+            @if (copied() === b.en) {
+              <span>{{ 'lf.bases.copied' | t }}</span>
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  }
+</details>

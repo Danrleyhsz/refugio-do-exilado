@@ -1,0 +1,41 @@
+:host {
+  display: contents;
+}
+
+.iname {
+  font-family: var(--font-title);
+  font-weight: 700;
+  font-size: 18px;
+}
+
+.iname.r-unique {
+  color: #2dd4bf;
+}
+
+.iname.r-rare {
+  color: #67e8f9;
+}
+
+.iname.r-magic {
+  color: #8fb6ff;
+}
+
+.iname.r-currency,
+.iname.r-gem {
+  color: #7fe0d0;
+}
+
+.ibase {
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.ihead {
+  text-align: center;
+  margin: 0 0 6px;
+  margin-bottom: 6px;
+}
+
+.ihead .iname {
+  line-height: 1.1;
+}
