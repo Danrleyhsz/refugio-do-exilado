@@ -10,18 +10,19 @@ import { AlarmsComponent } from '../alarms/alarms.component';
 import { CraftComponent } from '../craft/craft.component';
 import { NotesComponent } from '../notes/notes.component';
 import { TradesComponent } from './trades.component';
+import { ItemCompareComponent } from './item-compare.component';
 // --- slot: anoints --- (import the Anoints tab component here and add it to `imports`)
 import { AnointsComponent } from '../anoints/anoints.component';
 // --- slot: live ---
 import { LiveSearchComponent } from '../live-search/live-search.component';
 
 // --- slot: anoints --- (add 'anoints' to Tab and TAB_IDS)
-type Tab = 'alarm' | 'notes' | 'trades' | 'macros' | 'craft' | 'anoints' | 'profit' | 'live';
-const TAB_IDS: Tab[] = ['macros', 'craft', 'anoints', 'live', 'profit', 'alarm', 'notes', 'trades'];
+type Tab = 'alarm' | 'notes' | 'trades' | 'macros' | 'craft' | 'anoints' | 'profit' | 'live' | 'itemCompare';
+const TAB_IDS: Tab[] = ['macros', 'craft', 'anoints', 'live', 'profit', 'alarm', 'notes', 'trades', 'itemCompare'];
 
 @Component({
   selector: 'app-tools',
-  imports: [SideNavComponent, AlarmsComponent, CraftComponent, NotesComponent, TradesComponent, MacrosComponent, ComingSoonComponent, AnointsComponent, LiveSearchComponent],
+  imports: [SideNavComponent, AlarmsComponent, CraftComponent, NotesComponent, TradesComponent, MacrosComponent, ComingSoonComponent, AnointsComponent, LiveSearchComponent, ItemCompareComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   templateUrl: './tools.component.html',
   styleUrl: './tools.component.scss',
@@ -42,6 +43,7 @@ export class ToolsComponent {
     { id: 'alarm', icon: 'timer', label: 'tools.tab.alarm' },
     { id: 'notes', icon: 'book', label: 'tools.tab.notes' },
     { id: 'trades', icon: 'swap', label: 'tools.tab.trades' },
+    { id: 'itemCompare', icon: 'swords', label: 'tools.tab.itemCompare' },
   ];
 
   protected open(id: string): void {
