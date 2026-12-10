@@ -66,8 +66,6 @@ docs/*
 claude.md
 cloudflare/twitch-status/README.md
 
-# clones de referencia (nao entram no build)
-_upstream/
 
 # exes da raiz nunca vao para o Git (ficam so no disco)
 /*.exe

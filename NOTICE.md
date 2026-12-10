@@ -5,7 +5,7 @@
 > v0.9.12), usado com permissão do autor. Da wiki vieram o índice de busca
 > do PoE2DB (6.985 verbetes), os mods por tipo de item com tiers e as bases de
 > armadura AR/EV/ES por nível — créditos das fontes em [CREDITOS.txt](CREDITOS.txt).
-> O código original está em `_upstream/Chacal-Wiki` para referência.
+> Os módulos portados estão em `main/src/wiki/`.
 
 - [Exile-UI](https://github.com/Lailloken/Exile-UI)
 - [Exiled Exchange 2](https://github.com/kvan7/Exiled-Exchange-2)

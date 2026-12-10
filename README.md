@@ -47,7 +47,7 @@ Ficam em `renderer/public/data/` e são carregados pela aba Wiki:
 - `wiki-mods.json` + `wiki-mods/*.json` — mods por tipo de item com tiers
 - `wiki-bases.json` + `wiki-baselevels.json` — bases com nível exigido e defesa
 
-O código-fonte completo do Chacal Wiki (incl. o scraper do PoE2DB que gera/atualiza esses dados) está preservado em `_upstream/Chacal-Wiki/` para referência — **não faz parte do build**. A pasta `_upstream/` está no `.gitignore`; pode ser apagada depois de conferida.
+Os módulos portados do Chacal Wiki estão em `main/src/wiki/` (com o scraper do PoE2DB que gera/atualiza esses dados); scripts em `dataParser/` regeneram os dados. O código original completo continua no repositório do autor (link acima).
 
 ## Licença
 

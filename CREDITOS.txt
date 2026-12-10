@@ -23,9 +23,9 @@ devidos — como pedido por eles):
    - mods por tipo de item com tiers (wiki-mods/*.json, 81 arquivos);
    - bases de armadura separadas por defesa AR/EV/ES e misturas, em ordem
      de nível (wiki-bases.json + wiki-baselevels.json).
-   O código-fonte original do Chacal Wiki está preservado na pasta
-   _upstream/Chacal-Wiki, para referência e futuras integrações (scraping
-   ao vivo do PoE2DB, mods do item sob o mouse, mercado embutido).
+   Os módulos portados estão em main/src/wiki/ (scraping ao vivo do
+   PoE2DB, mods do item sob o mouse, mercado embutido). O código original
+   completo continua no repositório do autor, no link acima.
 
 FONTES DOS DADOS / INFORMAÇÕES
 ------------------------------
