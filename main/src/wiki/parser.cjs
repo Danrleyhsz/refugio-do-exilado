@@ -187,4 +187,4 @@ function mergeLanguages(us, pt) {
   return { pt: lines, ptState: "ok" };
 }
 
-module.exports = { iconUrl, parsePage, mergeLanguages, mergeCards, mergeSections, plain, PARSER_VERSION };
+module.exports = { parsePage, mergeLanguages, mergeCards, mergeSections, PARSER_VERSION };

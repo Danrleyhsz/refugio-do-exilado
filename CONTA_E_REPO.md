@@ -30,4 +30,4 @@ git push
 
 O exe da raiz (`Refúgio do Exilado.exe`) **não** vai pro Git de propósito (124 MB > limite de 100 MB do GitHub) — ele fica só no disco, e o `.gitignore` já cobre isso com `/*.exe`. As releases guardam os exes.
 
-O workflow **Build** (aba Actions, manual) roda `check:i18n`, `check:ipc` e os testes de filtro/wiki/atualizador antes de compilar.
+O workflow **Build** (aba Actions, manual) roda `npm test` (todas as checagens e testes) antes de compilar.

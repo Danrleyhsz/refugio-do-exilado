@@ -37,7 +37,7 @@ npm run dist    # instalador + portátil em release/
 
 No Windows, se o `npm.ps1` for bloqueado pela política de execução, use `npm.cmd`.
 
-Testes herdados do Guia: `npm run check:i18n`, `npm run test:lootfilter`, etc. (ver `package.json`).
+Testes: `npm test` roda todos (checagens `check:*` e testes `test:*` do `package.json`); cada um também roda sozinho, ex.: `npm run test:lootfilter`.
 
 ## Dados da wiki (do Chacal)
 

@@ -347,4 +347,4 @@ function mergeSections(us, pt) {
   };
 }
 
-module.exports = { readMonsters, readSections, readLevel, mergeSections, mergeLevel, linkTarget };
+module.exports = { readMonsters, readSections, readLevel, mergeSections, mergeLevel };

@@ -20,11 +20,7 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
-      - run: npm run check:i18n
-      - run: npm run check:ipc
-      - run: npm run test:wiki
-      - run: npm run test:updater
-      - run: npm run test:lootfilter
+      - run: npm test
       - run: npm run build
       - run: npx electron-builder --win --publish never
       - uses: actions/upload-artifact@v4

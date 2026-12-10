@@ -32,7 +32,7 @@ same(statCandidates('Bow Attacks fire an additional Arrow').find((c) => c.key ==
 same(keys('+34 to Strength')[0], '# to strength', 'forma normal primeiro');
 
 // --- With the site lists: every line of the real items is found ---
-const dataFile = path.join(process.env.APPDATA ?? '', 'guia-do-exilado', 'price-data', 'trade-data-en.json');
+const dataFile = path.join(process.env.APPDATA ?? '', 'refugio-do-exilado', 'price-data', 'trade-data-en.json');
 if (!fs.existsSync(dataFile)) {
   console.log('Sem as listas do trade salvas pelo app: parte com o site pulada (abra uma checagem de preço e rode de novo).');
 } else {

@@ -2,6 +2,7 @@
   "name": "refugio-do-exilado",
   "version": "1.10.4",
   "scripts": {
+    "test": "node scripts/run-tests.mjs",
     "ng": "ng",
     "content": "node dataParser/build-content.mjs",
     "build": "npm run content && ng build",
@@ -70,19 +71,19 @@
   "dependencies": {
     "@fontsource/source-sans-3": "^5.3.1",
     "koffi": "^3.3.8",
-    "node-html-parser": "^7.0.1",
+    "node-html-parser": "^7.1.0",
     "parse5": "^7.3.0"
   },
   "devDependencies": {
-    "@angular/build": "^22.3.0",
-    "@angular/cli": "^22.3.0",
-    "@angular/common": "^22.3.0",
-    "@angular/compiler": "^22.3.0",
-    "@angular/compiler-cli": "^22.3.0",
-    "@angular/core": "^22.3.0",
-    "@angular/forms": "^22.3.0",
-    "@angular/platform-browser": "^22.3.0",
-    "@angular/router": "^22.3.0",
+    "@angular/build": "^22.3.1",
+    "@angular/cli": "^22.3.1",
+    "@angular/common": "^22.3.1",
+    "@angular/compiler": "^22.3.1",
+    "@angular/compiler-cli": "^22.3.1",
+    "@angular/core": "^22.3.1",
+    "@angular/forms": "^22.3.1",
+    "@angular/platform-browser": "^22.3.1",
+    "@angular/router": "^22.3.1",
     "@fontsource/cinzel": "^5.3.0",
     "@fontsource/eb-garamond": "^5.3.0",
     "concurrently": "^10.0.7",
@@ -102,7 +103,8 @@
     "electron-winstaller@5.4.0": true,
     "lmdb": false,
     "msgpackr-extract": false,
-    "@parcel/watcher": false
+    "@parcel/watcher": false,
+    "electron@45.7.0": true
   },
   "description": "Refúgio do Exilado — Guia do Exilado + Chacal Wiki: campanha, builds, filtro, price check, wiki e mods para Path of Exile 2 (pt-BR)",
   "license": "MIT",

@@ -7,10 +7,6 @@ const MODS_VERSION = 1;
 
 // ---------- Tipos de item ----------
 
-const ATTR = {
-  str: ["Str", "For"], dex: ["Dex", "Des"], int: ["Int", "Int"],
-  str_dex: ["Str/Dex", "For/Des"], str_int: ["Str/Int", "For/Int"], dex_int: ["Dex/Int", "Des/Int"], str_dex_int: ["Str/Dex/Int", "For/Des/Int"],
-};
 const TWO = ["str", "dex", "int", "str_dex", "str_int", "dex_int"];
 const WAYSTONES = { low: "1–5", mid: "6–10", top: "11+" };
 
@@ -34,17 +30,6 @@ const GROUPS = [
   ["Relíquias", inClass("Relics", ["Urn", "Amphora", "Vase", "Seal", "Coffer", "Tapestry", "Incense"].map((x) => x + "_Relic"))],
 ];
 const CATEGORIES = new Map(GROUPS.flatMap(([group, list]) => list.map((c) => [c.id, { ...c, group }])));
-
-// Nomes em ingles e portugues, tirados da lista de busca
-function categoryList(entries) {
-  const names = new Map(entries.map((e) => [e[0], [e[1], e[2]]]));
-  const name = (id) => names.get(id) || [id.replace(/_/g, " "), id.replace(/_/g, " ")];
-  return [...CATEGORIES.values()].map((c) => {
-    if (c.tier) return { id: c.id, group: c.group, en: `Waystones (Tier ${WAYSTONES[c.tier]})`, pt: `Pedras-guia (Nível ${WAYSTONES[c.tier]})` };
-    const [en, pt] = name(c.attr ? c.cls : c.id);
-    return { id: c.id, group: c.group, en: c.attr ? `${en} (${ATTR[c.attr][0]})` : en, pt: c.attr ? `${pt} (${ATTR[c.attr][1]})` : pt };
-  });
-}
 
 // ---------- Leitura da pagina ----------
 
@@ -178,4 +163,4 @@ function mergeMods(us, pt) {
   return out;
 }
 
-module.exports = { MODS_VERSION, CATEGORIES, categoryList, extractView, readMods, mergeMods, shapeLine, ranges };
+module.exports = { MODS_VERSION, CATEGORIES, readMods, mergeMods, shapeLine, ranges };

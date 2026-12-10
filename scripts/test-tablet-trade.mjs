@@ -139,7 +139,7 @@ test('forma oposta no site, singular e nota entre parênteses', () => {
 });
 
 // With the cached site data (if the app already downloaded it) every tablet mod must find an id.
-const cache = process.env.APPDATA && path.join(process.env.APPDATA, 'guia-do-exilado', 'price-data', 'trade-data-en.json');
+const cache = process.env.APPDATA && path.join(process.env.APPDATA, 'refugio-do-exilado', 'price-data', 'trade-data-en.json');
 if (cache && fs.existsSync(cache)) {
   test('dados do site em cache: todos os mods de tábua acham um id', () => {
     const site = JSON.parse(fs.readFileSync(cache, 'utf8'));

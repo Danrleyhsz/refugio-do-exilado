@@ -208,4 +208,4 @@ function matchMods(item, sections) {
   });
 }
 
-module.exports = { isItem, parseItem, findCategory, matchMods };
+module.exports = { parseItem, findCategory, matchMods };
