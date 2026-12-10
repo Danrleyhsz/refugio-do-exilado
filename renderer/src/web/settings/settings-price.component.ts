@@ -12,6 +12,14 @@ import { SettingsState } from './settings.state';
 // e.g. "My League (PL12345)"
 const PRIVATE_LEAGUE = /\(PL\d+\)\s*$/;
 
+function baselineName(raw: string): string {
+  for (const line of raw.split(/\r?\n/)) {
+    const t = line.trim();
+    if (t && !/^(Item Class|Classe do Item|Rarity|Raridade):/.test(t)) return t;
+  }
+  return '';
+}
+
 @Component({
   selector: 'app-settings-price',
   imports: [TPipe, FormsModule, SelectComponent, IconComponent],
@@ -95,5 +103,20 @@ export class SettingsPriceComponent {
 
   protected patchPrice(values: Partial<AppConfig['price']>): void {
     this.cfg.patch('price', values);
+  }
+
+  // Registered equipped references (baseline hotkey), one per item class.
+  protected readonly baselines = computed(() =>
+    Object.entries(this.state.c().baseline?.items ?? {}).map(([cls, raw]) => ({ cls, name: baselineName(raw) })),
+  );
+
+  protected removeBaseline(cls: string): void {
+    const items = { ...this.state.c().baseline.items };
+    delete items[cls];
+    this.cfg.patch('baseline', { items });
+  }
+
+  protected clearBaselines(): void {
+    this.cfg.patch('baseline', { items: {} });
   }
 }

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { bridge } from '../background/bridge';
 import { PobService } from '../background/pob.service';
@@ -31,6 +31,8 @@ export class ShellComponent {
   protected level = inject(LevelService);
   protected updates = inject(UpdateService);
   protected i18n = inject(I18n);
+  protected readonly baselineMsg = signal('');
+  private baselineTimer: ReturnType<typeof setTimeout> | null = null;
   private router = inject(Router);
 
   protected readonly problem = computed(() => {
@@ -83,6 +85,13 @@ export class ShellComponent {
       void this.router.navigateByUrl('/wiki?tab=mods');
     });
     inject(DestroyRef).onDestroy(unsubItem);
+    // Item de referência registrado no jogo: confirma um instante no rodapé.
+    const unsubBaseline = bridge.baseline.onRegistered(({ name }) => {
+      this.baselineMsg.set(this.i18n.t('baseline.registered', { name: name || '?' }));
+      if (this.baselineTimer) clearTimeout(this.baselineTimer);
+      this.baselineTimer = setTimeout(() => this.baselineMsg.set(''), 4000);
+    });
+    inject(DestroyRef).onDestroy(unsubBaseline);
   }
 
   protected openRelease(url?: string): void {

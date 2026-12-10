@@ -6,6 +6,7 @@ const { DRAG_MS, PRELOAD } = require('../app/constants.cjs');
 const { dlog } = require('../app/debug-log.cjs');
 const { priceWidth, applyZoom, priceZoom } = require('./zoom.cjs');
 const clipboardWatch = require('../shortcuts/clipboard-watch.cjs');
+const baseline = require('../shortcuts/baseline.cjs');
 const itemWindow = require('./item-window.cjs');
 const overlays = require('./overlays.cjs');
 const priceTipWindow = require('./price-tip.cjs');
@@ -112,7 +113,7 @@ function doShowPrice(text, locked) {
   endPriceDrag();
   priceState.holdMods = modifiersOf(locked ? shared.config?.hotkeys?.priceLocked : shared.config?.hotkeys?.priceCheck);
   startPriceWatch();
-  overlays.send(shared.priceWin, 'price:show', { text, locked: !!locked });
+  overlays.send(shared.priceWin, 'price:show', { text, locked: !!locked, baselineRaw: baseline.baselineFor(text) });
   placePriceWindow();
   shared.priceWin.showInactive();
 }

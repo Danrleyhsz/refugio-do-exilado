@@ -1,0 +1,202 @@
+import { ChangeDetectionStrategy, Component, computed, inject } from '@angular/core';
+import { diffItems, itemScore, resistTotals, verdictOf, RESIST_ELEMENTS, type DiffLine } from '../../parser/item-diff';
+import { TPipe } from '../i18n/i18n';
+import { PriceCheckState } from './price-check.state';
+
+function deltasOf(line: DiffLine): number[] {
+  const out: number[] = [];
+  const n = Math.min(line.numsA.length, line.numsB.length);
+  for (let i = 0; i < n; i++) {
+    const dl = Math.round((line.numsB[i] - line.numsA[i]) * 100) / 100;
+    if (dl !== 0) out.push(dl);
+  }
+  return out;
+}
+
+function fmt(n: number): string {
+  return `${n > 0 ? '+' : ''}${n}`;
+}
+
+// "Vs equipped" block inside the price check: when the player registered the equipped
+// item of this class (baseline hotkey), show what changes against it, mod by mod, plus
+// an estimated-score verdict (better/worse/similar) in the style of the EE2 fork.
+@Component({
+  selector: 'app-baseline-diff',
+  imports: [TPipe],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    @if (view(); as v) {
+      <section class="baseline">
+        <div class="head">
+          <span class="vs">{{ 'price.baseline.vs' | t: { name: v.baseName } }}</span>
+          @switch (v.verdict) {
+            @case ('better') {
+              <b class="verdict good">{{ 'price.baseline.better' | t }}</b>
+            }
+            @case ('worse') {
+              <b class="verdict bad">{{ 'price.baseline.worse' | t }}</b>
+            }
+            @default {
+              <b class="verdict same">{{ 'price.baseline.same' | t }}</b>
+            }
+          }
+          <span class="score">{{ v.scoreA }} → {{ v.scoreB }}</span>
+        </div>
+
+        @if (v.resists.length) {
+          <div class="resists">
+            <span class="muted">{{ 'price.baseline.resists' | t }}:</span>
+            @for (r of v.resists; track r.el) {
+              <span>{{ 'price.baseline.el.' + r.el | t }} <b [class.good]="r.delta > 0" [class.bad]="r.delta < 0">{{ fmt(r.delta) }}</b></span>
+            }
+          </div>
+        }
+
+        @for (p of v.props; track p.label) {
+          <div class="row">
+            <span class="lbl">{{ p.label }}</span>
+            <span class="old">{{ p.textA }}</span>
+            <span class="arrow">→</span>
+            <span>{{ p.textB }}</span>
+            @for (dl of p.deltas; track $index) {
+              <b class="chip" [class.good]="dl > 0" [class.bad]="dl < 0">{{ fmt(dl) }}</b>
+            }
+          </div>
+        }
+
+        @for (line of v.changed; track $index) {
+          <div class="row">
+            <span>{{ line.textB }}</span>
+            @for (dl of line.deltas; track $index) {
+              <b class="chip" [class.good]="dl > 0" [class.bad]="dl < 0">{{ fmt(dl) }}</b>
+            }
+            <span class="old">{{ line.textA }}</span>
+          </div>
+        }
+
+        @for (line of v.diff.onlyB; track $index) {
+          <div class="row only-new"><span class="sign">+</span><span>{{ line.text }}</span></div>
+        }
+        @for (line of v.diff.onlyA; track $index) {
+          <div class="row only-old"><span class="sign">−</span><span>{{ line.text }}</span></div>
+        }
+      </section>
+    }
+  `,
+  styles: `
+    .baseline {
+      border-top: 1px solid var(--line);
+      margin-top: 10px;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: var(--fs-sm);
+    }
+    .head {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      .vs {
+        color: var(--muted);
+      }
+      .score {
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+        margin-left: auto;
+      }
+    }
+    .verdict {
+      &.good {
+        color: #9fd8a8;
+      }
+      &.bad {
+        color: #e8785c;
+      }
+      &.same {
+        color: #e8c96a;
+      }
+    }
+    .resists {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      .muted {
+        color: var(--muted);
+      }
+    }
+    .row {
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+      .lbl {
+        color: var(--muted);
+        min-width: 9ch;
+      }
+      .old {
+        color: var(--muted);
+        text-decoration: line-through;
+        text-decoration-color: rgba(232, 120, 92, 0.55);
+      }
+      .arrow {
+        color: var(--muted);
+      }
+      .sign {
+        font-weight: 700;
+        width: 1.2ch;
+      }
+      &.only-new {
+        color: #9fd8a8;
+      }
+      &.only-old {
+        color: #e8785c;
+      }
+    }
+    .chip {
+      font-size: var(--fs-xs);
+      font-variant-numeric: tabular-nums;
+      &.good {
+        color: #9fd8a8;
+      }
+      &.bad {
+        color: #e8785c;
+      }
+    }
+    .good {
+      color: #9fd8a8;
+    }
+    .bad {
+      color: #e8785c;
+    }
+  `,
+})
+export class BaselineDiffComponent {
+  private state = inject(PriceCheckState);
+
+  protected readonly fmt = fmt;
+
+  protected readonly view = computed(() => {
+    const cur = this.state.item();
+    const base = this.state.baselineItem();
+    if (!cur || !base) return null;
+    const diff = diffItems(base, cur);
+    const scoreA = itemScore(base);
+    const scoreB = itemScore(cur);
+    const resistsA = resistTotals(base);
+    const resistsB = resistTotals(cur);
+    return {
+      baseName: base.name || base.base,
+      diff,
+      verdict: verdictOf(scoreB, scoreA),
+      scoreA,
+      scoreB,
+      changed: diff.common.map((l) => ({ ...l, deltas: deltasOf(l) })).filter((l) => l.deltas.length > 0),
+      props: diff.props
+        .map((p) => ({ ...p, deltas: deltasOf({ kind: 'property', textA: p.textA, textB: p.textB, numsA: p.numsA, numsB: p.numsB }) }))
+        .filter((p) => p.deltas.length > 0),
+      resists: RESIST_ELEMENTS.map((el) => ({ el, delta: Math.round((resistsB[el] - resistsA[el]) * 100) / 100 })).filter((r) => r.delta !== 0),
+    };
+  });
+}

@@ -696,7 +696,7 @@ export interface ExiladoCompareApi {
 }
 
 export interface ExiladoPriceApi {
-  onShow(cb: (p: { text: string; locked: boolean }) => void): Unsub;
+  onShow(cb: (p: { text: string; locked: boolean; baselineRaw?: string }) => void): Unsub;
   size(height: number): void;
   close(): void;
   pin(on: boolean): void;
@@ -808,6 +808,9 @@ export interface ExiladoBridge {
     matchItem(text: string): Promise<WikiItemMatch | null>;
     refreshIndex(): Promise<{ count: number; updatedAt: number }>;
     onItem(cb: (payload: { raw: string }) => void): Unsub;
+  };
+  baseline: {
+    onRegistered(cb: (payload: { itemClass: string; name: string }) => void): Unsub;
   };
   market: {
     show(bounds: { x: number; y: number; width: number; height: number }): Promise<void>;

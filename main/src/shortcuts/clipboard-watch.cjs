@@ -10,6 +10,7 @@ const itemWindow = require('../windowing/item-window.cjs');
 const overlays = require('../windowing/overlays.cjs');
 const priceWindow = require('../windowing/price-window.cjs');
 const wikiIpc = require('../wiki/wiki-ipc.cjs');
+const baseline = require('./baseline.cjs');
 
 let clipTimer = null;
 
@@ -64,7 +65,7 @@ function routeToFeature(text) {
 
 // Past the normal wait (hotkey still held) the copy only counts with the game in front.
 function copyRequested(fg) {
-  return [priceWindow.priceRequestAge(), compareWindow.compareRequestAge(), wikiIpc.modsRequestAge()].some(
+  return [priceWindow.priceRequestAge(), compareWindow.compareRequestAge(), wikiIpc.modsRequestAge(), baseline.baselineRequestAge()].some(
     (age) => age >= 0 && (age <= COPY_WAIT_MS || fg.poeFocused),
   );
 }
@@ -146,6 +147,11 @@ async function clipboardTickInner() {
       dlog('item copiado', { ok, poeFocused: fg.poeFocused, cls: fg.className, firstLine: text.split(/\r?\n/)[0] });
       if (ok && fg.poeFocused) detectGameLanguage(text);
       if (ok) {
+        const basePend = baseline.takePendingBaseline();
+        if (basePend && Date.now() < basePend.until) {
+          baseline.showBaseline(text);
+          return;
+        }
         const pend = priceWindow.takePendingPrice();
         if (pend && Date.now() < pend.until) {
           priceWindow.showPrice(text, pend.locked);
@@ -180,7 +186,7 @@ function stopClipboardWatch() {
 }
 
 function startClipboardWatch() {
-  const enabled = shared.config?.itemInfo?.enabled !== false || shared.config?.price?.enabled !== false || shared.config?.pob?.enabled === true || anyItemRouteOn();
+  const enabled = shared.config?.itemInfo?.enabled !== false || shared.config?.price?.enabled !== false || shared.config?.pob?.enabled === true || !!shared.config?.hotkeys?.baselineItem || anyItemRouteOn();
   if (enabled && !clipTimer) {
     // Not read at start (GGG policy); the Windows sequence number is enough to ignore older copies.
     lastClip = '';

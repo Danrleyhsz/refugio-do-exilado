@@ -96,4 +96,8 @@
   <a class="st-item credits-link" routerLink="/wiki" [title]="'footer.credits' | t">{{ 'footer.credits' | t }}</a>
 </footer>
 
+@if (baselineMsg()) {
+  <div class="baseline-toast">{{ baselineMsg() }}</div>
+}
+
 <app-intro />

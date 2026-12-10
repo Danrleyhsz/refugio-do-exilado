@@ -189,6 +189,7 @@ export interface AppConfig {
     priceCheck: string;
     priceLocked: string;
     itemMods: string;
+    baselineItem: string;
     pobCompare: string;
     zoneLayouts: string;
     passiveTree: string;
@@ -237,6 +238,9 @@ export interface AppConfig {
   live: { card: boolean; sound: boolean; volume: number; pos?: { x: number; y: number } | null; pinned?: boolean };
 
   price: { enabled: boolean; league: string; statRange: number; exact: boolean; listing: 'securable' | 'available' | 'online' | 'any'; coreCurrency: 'exalted' | 'chaos'; showSeller: boolean; accountName: string; defaultAll: boolean };
+  // Raw item texts registered as "equipped" references, keyed by item class; the price
+  // check compares a checked item against the reference of its class.
+  baseline: { items: Record<string, string> };
   pob: PobConfig;
   macros: { items: ChatMacro[] };
   updates: { autoCheck: boolean };

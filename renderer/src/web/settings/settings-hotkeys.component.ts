@@ -19,7 +19,7 @@ export class SettingsHotkeysComponent {
 
   protected readonly hotkeyGroups: { id: string; keys: HotkeyName[] }[] = [
     { id: 'campaign', keys: ['next', 'prev', 'pause', 'toggleHud'] },
-    { id: 'game', keys: ['omnikey', 'zoneLayouts', 'passiveTree', 'stashPrices', 'runeshape', 'followBuild', 'liveSearch', 'pobCompare', 'priceLocked', 'priceCheck', 'itemMods', 'regexMenu', 'macroMenu', 'hideout'] },
+    { id: 'game', keys: ['omnikey', 'zoneLayouts', 'passiveTree', 'stashPrices', 'runeshape', 'followBuild', 'liveSearch', 'pobCompare', 'priceLocked', 'priceCheck', 'itemMods', 'baselineItem', 'regexMenu', 'macroMenu', 'hideout'] },
     // Read only while an overlay is open with the mouse over it (the game still gets them).
     { id: 'overlay', keys: ['gemSetPrev', 'gemSetNext', 'treePrev', 'treeNext', 'treeZoomIn', 'treeZoomOut', 'treeUp', 'treeDown', 'treeLeft', 'treeRight'] },
   ];
@@ -37,6 +37,7 @@ export class SettingsHotkeysComponent {
     priceLocked: 'set.price.key2.d',
     priceCheck: 'set.price.key1.d',
     itemMods: 'set.hk.itemMods.d',
+    baselineItem: 'set.hk.baselineItem.d',
     gemSetPrev: 'set.hk.gemSet.d',
     gemSetNext: 'set.hk.gemSet.d',
     treePrev: 'set.hk.treeBar.d',

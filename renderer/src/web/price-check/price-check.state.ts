@@ -29,6 +29,8 @@ export class PriceCheckState {
   private readonly iconsReady = inject(IconsService).load();
 
   readonly item = signal<ParsedItem | null>(null);
+  // Registered equipped reference for this item class, when one exists (baseline hotkey).
+  readonly baselineItem = signal<ParsedItem | null>(null);
   readonly plan = signal<PricePlan | null>(null);
   readonly listing = signal<Listing>('securable');
   readonly dirty = signal(false);
@@ -114,10 +116,10 @@ export class PriceCheckState {
   // When a newer check starts, older ones give up after each wait.
   private checkNo = 0;
 
-  async start(text: string): Promise<void> {
+  async start(text: string, baselineRaw = ''): Promise<void> {
     const check = ++this.checkNo;
     try {
-      await this.startCheck(text, check);
+      await this.startCheck(text, check, baselineRaw);
     } catch {
       // An unexpected error must not leave the window stuck on "preparing" with no message.
       if (check !== this.checkNo) return;
@@ -126,8 +128,9 @@ export class PriceCheckState {
     }
   }
 
-  private async startCheck(text: string, check: number): Promise<void> {
+  private async startCheck(text: string, check: number, baselineRaw = ''): Promise<void> {
     this.preparing.set(false);
+    this.baselineItem.set(null);
     this.pinned.set(false);
     this.problem.set(null);
     this.showHidden.set(false);
@@ -155,6 +158,10 @@ export class PriceCheckState {
     }
     const parsed = parseItem(this.itemLang.translate(text));
     this.item.set(parsed);
+    if (parsed && baselineRaw) {
+      const bl = parseItem(this.itemLang.translate(baselineRaw));
+      this.baselineItem.set(bl && bl.itemClass === parsed.itemClass ? bl : null);
+    }
     if (!parsed) {
       this.problem.set(this.i18n.t('price.notItem'));
       return;

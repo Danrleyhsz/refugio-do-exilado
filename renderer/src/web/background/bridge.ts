@@ -85,6 +85,9 @@ function browserFallback(): ExiladoBridge {
       },
       onItem: noop,
     },
+    baseline: {
+      onRegistered: noop,
+    },
     market: {
       show: async () => {},
       setBounds: async () => {},

@@ -61,6 +61,9 @@ contextBridge.exposeInMainWorld('exilado', {
     refreshIndex: () => ipcRenderer.invoke('wiki:refresh-index'),
     onItem: on('wiki:item'),
   },
+  baseline: {
+    onRegistered: on('baseline:registered'),
+  },
   market: {
     show: (bounds) => ipcRenderer.invoke('market:show', bounds),
     setBounds: (bounds) => ipcRenderer.invoke('market:bounds', bounds),

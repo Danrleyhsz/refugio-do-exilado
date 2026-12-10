@@ -12,6 +12,8 @@
     @if (state.plan(); as p) {
       <app-item-title />
 
+      <app-baseline-diff />
+
       @if (p.mode === 'bulk' && p.bulk) {
         <app-exchange-header />
       }

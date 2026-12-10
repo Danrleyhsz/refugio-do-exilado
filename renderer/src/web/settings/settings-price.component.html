@@ -107,3 +107,29 @@
   </div>
   <div class="set-ctrl"><input type="checkbox" class="toggle" [checked]="state.c().price.showSeller" (change)="state.patchBool('price', 'showSeller', $event)" /></div>
 </label>
+
+<h3 class="set-group gap">{{ 'set.price.baseline.g' | t }}</h3>
+<p class="set-note">{{ 'set.price.baseline.d' | t }}</p>
+
+@for (b of baselines(); track b.cls) {
+  <div class="set-row">
+    <div class="set-label">
+      <span class="t">{{ b.name || b.cls }}</span>
+      <span class="d">{{ b.cls }}</span>
+    </div>
+    <div class="set-ctrl">
+      <button class="btn small" (click)="removeBaseline(b.cls)">{{ 'set.price.baseline.remove' | t }}</button>
+    </div>
+  </div>
+} @empty {
+  <p class="set-note">{{ 'set.price.baseline.empty' | t }}</p>
+}
+
+@if (baselines().length) {
+  <div class="set-row">
+    <div class="set-label"><span class="t">{{ 'set.price.baseline.clearAll' | t }}</span></div>
+    <div class="set-ctrl">
+      <button class="btn small" (click)="clearBaselines()">{{ 'set.price.baseline.clearAll' | t }}</button>
+    </div>
+  </div>
+}

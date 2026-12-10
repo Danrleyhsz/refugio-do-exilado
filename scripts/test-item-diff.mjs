@@ -8,7 +8,9 @@ registerHooks({
   resolve: (spec, ctx, next) => (/^\.\.?\//.test(spec) && !path.extname(spec) && ctx.parentURL?.endsWith('.ts') ? next(spec + '.ts', ctx) : next(spec, ctx)),
 });
 const { parseItem } = await import('../renderer/src/parser/item-parser.ts');
-const { diffItems } = await import('../renderer/src/parser/item-diff.ts');
+const { diffItems, itemScore, resistTotals, verdictOf } = await import('../renderer/src/parser/item-diff.ts');
+const { createRequire } = await import('node:module');
+const { itemClassOf, itemNameOf } = createRequire(import.meta.url)('../main/src/app/item-text.cjs');
 
 const item = (lines) => [
   'Item Class: Gloves',
@@ -60,4 +62,21 @@ const da = diffItems(parseItem(adv('+65(50-65) to maximum Life')), parseItem(adv
 assert.equal(da.common.length, 1, 'mods avançados casam');
 assert.deepEqual([da.common[0].numsA, da.common[0].numsB], [[65], [79]], 'valor mostrado do formato avançado');
 
-console.log('comparar dois itens: 9 testes OK');
+// Pontuação ponderada + veredito (limiar: 10% do equipado ou 5 pontos).
+assert.deepEqual([itemScore(equipped), itemScore(dropped)], [70, 75], 'pontuação ponderada dos dois itens');
+assert.equal(verdictOf(itemScore(dropped), itemScore(equipped)), 'same', 'diferença dentro da faixa é parecido');
+assert.equal(verdictOf(100, 70), 'better', 'bem acima é melhor');
+assert.equal(verdictOf(50, 70), 'worse', 'bem abaixo é pior');
+assert.equal(verdictOf(0, 0), 'same', 'sem pontos dos dois lados é parecido');
+
+const strong = parseItem(item(['+200 to maximum Life', '+40% to Fire Resistance', '+40% to Cold Resistance', '+30% à Resistência ao Gelo']));
+assert.equal(resistTotals(strong).fire, 40, 'resistência de fogo em inglês');
+assert.equal(resistTotals(strong).cold, 70, 'resistências somam em inglês e português');
+assert.equal(verdictOf(itemScore(strong), itemScore(equipped)), 'better', 'item bem mais forte vence o veredito');
+
+// Classe e nome do texto copiado (inglês avançado e português simples).
+assert.equal(itemClassOf('Item Class: Gloves\nRarity: Rare\n'), 'Gloves', 'classe em inglês');
+assert.equal(itemClassOf('Classe do Item: Peitorais\nRaridade: Raro\n'), 'Peitorais', 'classe em português');
+assert.equal(itemNameOf('Item Class: Gloves\nRarity: Rare\nOld Gloves\nGauze Wraps\n'), 'Old Gloves', 'nome é a primeira linha útil');
+
+console.log('comparar dois itens: 22 testes OK');

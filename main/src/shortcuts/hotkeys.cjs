@@ -32,6 +32,7 @@ const followWindow = require('../windowing/follow-window.cjs');
 // --- slot: live ---
 const liveWindow = require('../windowing/live-window.cjs');
 const wikiIpc = require('../wiki/wiki-ipc.cjs');
+const baseline = require('./baseline.cjs');
 
 const OPEN_GUIDE_KEY = 'Shift+Space';
 
@@ -131,6 +132,7 @@ function registerHotkeys() {
     bindFn(hk.priceLocked, () => priceWindow.startPriceCheck(true), { fakesRelease: true });
     bindFn(hk.priceCheck, () => priceWindow.startPriceCheck(false), { fakesRelease: true });
     bindFn(hk.itemMods ?? 'Ctrl+Shift+M', () => wikiIpc.startModsCheck(), { fakesRelease: true });
+    bindFn(hk.baselineItem, () => baseline.startBaselineRegister(hk.baselineItem), { fakesRelease: true });
   }
   if (shared.config?.pob?.enabled === true) bindFn(hk.pobCompare, () => compareWindow.startCompareCheck(), { fakesRelease: true });
   const bind = (accel, cmd) => bindFn(accel, () => overlays.send(shared.mainWin, 'hud:command', cmd));
